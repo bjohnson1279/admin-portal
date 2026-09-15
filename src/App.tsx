@@ -1,0 +1,31 @@
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import Layout from './components/layout/Layout';
+import Dashboard from './features/dashboard/Dashboard';
+import JobBoard from './features/jobs/JobBoard';
+import DispatchBoard from './features/dispatch/DispatchBoard';
+import CanvassMap from './features/sales/CanvassMap';
+import StaffDirectory from './features/hr/StaffDirectory';
+import CustomerDirectory from './features/customers/CustomerDirectory';
+import Customer360 from './features/customers/Customer360';
+import FinanceDashboard from './features/finance/FinanceDashboard';
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Layout>
+        <Routes>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/jobs" element={<JobBoard />} />
+          <Route path="/dispatch" element={<DispatchBoard />} />
+          <Route path="/map" element={<CanvassMap />} />
+          <Route path="/hr" element={<StaffDirectory />} />
+          <Route path="/customers" element={<CustomerDirectory />} />
+          <Route path="/customers/:id" element={<Customer360 />} />
+          <Route path="/finance" element={<FinanceDashboard />} />
+        </Routes>
+      </Layout>
+    </BrowserRouter>
+  )
+}
+
+export default App;

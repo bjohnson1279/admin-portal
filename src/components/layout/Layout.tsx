@@ -1,0 +1,58 @@
+import { ReactNode } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { LayoutDashboard, CalendarDays, Briefcase, Map, Users, Contact2, TrendingUp } from 'lucide-react';
+
+export default function Layout({ children }: { children: ReactNode }) {
+  const location = useLocation();
+  
+  const navItems = [
+    { name: 'Dashboard', path: '/', icon: LayoutDashboard },
+    { name: 'Customers', path: '/customers', icon: Contact2 },
+    { name: 'Dispatch Board', path: '/dispatch', icon: CalendarDays },
+    { name: 'Territory Map', path: '/map', icon: Map },
+    { name: 'Financials', path: '/finance', icon: TrendingUp },
+    { name: 'HR & Staff', path: '/hr', icon: Users },
+    { name: 'All Jobs', path: '/jobs', icon: Briefcase },
+  ];
+
+  return (
+    <div className="flex h-screen bg-gray-50">
+      {/* Sidebar */}
+      <aside className="w-64 bg-slate-900 text-slate-300 flex flex-col">
+        <div className="p-6">
+          <h1 className="text-2xl font-bold text-white tracking-tight">CRM Admin</h1>
+        </div>
+        <nav className="flex-1 px-4 space-y-1">
+          {navItems.map((item) => {
+            const isActive = location.pathname === item.path;
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.name}
+                to={item.path}
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${
+                  isActive ? 'bg-slate-800 text-white font-medium' : 'hover:bg-slate-800/50 hover:text-white'
+                }`}
+              >
+                <Icon size={20} />
+                {item.name}
+              </Link>
+            );
+          })}
+        </nav>
+      </aside>
+
+      {/* Main Content */}
+      <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        <header className="bg-white border-b border-gray-200 h-16 flex items-center px-8 shadow-sm">
+          <h2 className="text-xl font-semibold text-gray-800">
+            {navItems.find(i => i.path === location.pathname)?.name || 'Admin Portal'}
+          </h2>
+        </header>
+        <div className="flex-1 p-8 overflow-auto">
+          {children}
+        </div>
+      </main>
+    </div>
+  );
+}
