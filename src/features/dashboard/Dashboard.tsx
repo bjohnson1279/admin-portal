@@ -1,16 +1,87 @@
+import { useQuery } from '@tanstack/react-query';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
+import { TrendingUp, Users, DollarSign, Briefcase } from 'lucide-react';
+
+interface AnalyticsData {
+  mrr: number;
+  arr: number;
+  totalCommissions: number;
+  totalRevenue: number;
+  activeContractsCount: number;
+  techLeaderboard: { name: string; count: number }[];
+  salesLeaderboard: { name: string; revenue: number }[];
+}
+
 export default function Dashboard() {
+  const { data, isLoading } = useQuery<AnalyticsData>({
+    queryKey: ['analytics'],
+    queryFn: async () => {
+      const res = await fetch('http://localhost:8002/api/v1/analytics/dashboard');
+      if (!res.ok) throw new Error('Network error');
+      return res.json();
+    }
+  });
+
+  if (isLoading) return <div className="p-8">Loading dashboard...</div>;
+  if (!data) return <div className="p-8 text-red-500">Error loading dashboard</div>;
+
   return (
-    <div className="p-8">
-      <h2 className="text-2xl font-bold mb-4">Admin Dashboard</h2>
-      <div className="grid grid-cols-3 gap-6">
-        <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
-          <h3 className="text-gray-500 text-sm font-medium">Active Jobs</h3>
-          <p className="text-3xl font-bold mt-2">12</p>
+    <div className="p-8 max-w-7xl mx-auto space-y-8">
+      <div className="flex justify-between items-center">
+        <h2 className="text-3xl font-bold text-gray-800">Executive Dashboard</h2>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <MetricCard title="Total Revenue (YTD)" value={`$${data.totalRevenue.toLocaleString()}`} icon={<DollarSign className="w-6 h-6 text-emerald-500" />} />
+        <MetricCard title="MRR" value={`$${data.mrr.toLocaleString()}`} icon={<TrendingUp className="w-6 h-6 text-blue-500" />} />
+        <MetricCard title="Active Contracts" value={data.activeContractsCount.toString()} icon={<Briefcase className="w-6 h-6 text-purple-500" />} />
+        <MetricCard title="Commissions Paid" value={`$${data.totalCommissions.toLocaleString()}`} icon={<Users className="w-6 h-6 text-orange-500" />} />
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+          <h3 className="text-lg font-semibold mb-6">Technician Leaderboard (Jobs Completed)</h3>
+          <div className="h-[300px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={data.techLeaderboard} layout="vertical" margin={{ left: 50 }}>
+                <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+                <XAxis type="number" />
+                <YAxis dataKey="name" type="category" width={100} tick={{ fontSize: 12 }} />
+                <Tooltip />
+                <Bar dataKey="count" fill="#3b82f6" radius={[0, 4, 4, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         </div>
-        <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
-          <h3 className="text-gray-500 text-sm font-medium">Available Techs</h3>
-          <p className="text-3xl font-bold mt-2">5</p>
+
+        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+          <h3 className="text-lg font-semibold mb-6">Sales Leaderboard (Revenue)</h3>
+          <div className="h-[300px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={data.salesLeaderboard} layout="vertical" margin={{ left: 50 }}>
+                <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+                <XAxis type="number" />
+                <YAxis dataKey="name" type="category" width={100} tick={{ fontSize: 12 }} />
+                <Tooltip />
+                <Bar dataKey="revenue" fill="#10b981" radius={[0, 4, 4, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+function MetricCard({ title, value, icon }: { title: string, value: string, icon: React.ReactNode }) {
+  return (
+    <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center space-x-4">
+      <div className="p-3 bg-gray-50 rounded-lg">
+        {icon}
+      </div>
+      <div>
+        <p className="text-sm font-medium text-gray-500">{title}</p>
+        <p className="text-2xl font-bold text-gray-900">{value}</p>
       </div>
     </div>
   );

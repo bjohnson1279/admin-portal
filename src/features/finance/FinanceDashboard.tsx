@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
 import { TrendingUp, DollarSign, FileText, AlertCircle } from 'lucide-react';
+import InvoiceList from './InvoiceList';
 
 const API_BASE = 'http://localhost:8002/api/v1';
 
@@ -63,25 +64,8 @@ export default function FinanceDashboard() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-        <div className="p-5 border-b border-gray-100 flex justify-between items-center bg-gray-50">
-          <h3 className="font-bold text-gray-800">Outstanding Invoices / Accounts Receivable</h3>
-          <span className="text-sm font-medium text-red-600 bg-red-50 px-3 py-1 rounded-full border border-red-100">Action Required</span>
-        </div>
-        <div className="divide-y divide-gray-100">
-          {report.outstandingInvoices?.map((inv: any) => (
-            <div key={inv.id} className="p-5 flex justify-between items-center hover:bg-gray-50 transition-colors">
-              <div>
-                <p className="font-bold text-gray-900">{inv.job?.customer?.name || 'Unknown Client'}</p>
-                <p className="text-sm text-gray-500">Invoice #{inv.id.substring(0,8).toUpperCase()} • Created {new Date(inv.createdAt).toLocaleDateString()}</p>
-              </div>
-              <div className="text-right">
-                <p className="font-bold text-gray-900">{formatCurrency(inv.totalAmount)}</p>
-                <button className="text-blue-600 text-sm font-medium mt-1 hover:underline">Send Reminder</button>
-              </div>
-            </div>
-          ))}
-        </div>
+      <div className="mt-8">
+        <InvoiceList />
       </div>
     </div>
   );

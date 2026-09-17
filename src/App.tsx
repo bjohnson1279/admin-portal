@@ -8,6 +8,8 @@ import StaffDirectory from './features/hr/StaffDirectory';
 import CustomerDirectory from './features/customers/CustomerDirectory';
 import Customer360 from './features/customers/Customer360';
 import FinanceDashboard from './features/finance/FinanceDashboard';
+import OnboardingDashboard from './features/hr/OnboardingDashboard';
+import DispatchRoutingMap from './features/dispatch/DispatchRoutingMap';
 
 function App() {
   return (
@@ -17,8 +19,10 @@ function App() {
           <Route path="/" element={<Dashboard />} />
           <Route path="/jobs" element={<JobBoard />} />
           <Route path="/dispatch" element={<DispatchBoard />} />
+          <Route path="/dispatch/routing" element={<DispatchRoutingMap />} />
           <Route path="/map" element={<CanvassMap />} />
           <Route path="/hr" element={<StaffDirectory />} />
+          <Route path="/hr/onboarding" element={<OnboardingDashboard />} />
           <Route path="/customers" element={<CustomerDirectory />} />
           <Route path="/customers/:id" element={<Customer360 />} />
           <Route path="/finance" element={<FinanceDashboard />} />
