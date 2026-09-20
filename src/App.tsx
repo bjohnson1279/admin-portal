@@ -4,9 +4,11 @@ import Dashboard from './features/dashboard/Dashboard';
 import JobBoard from './features/jobs/JobBoard';
 import DispatchBoard from './features/dispatch/DispatchBoard';
 import CanvassMap from './features/sales/CanvassMap';
+import { AgreementGenerator } from './features/sales/AgreementGenerator';
 import StaffDirectory from './features/hr/StaffDirectory';
 import CustomerDirectory from './features/customers/CustomerDirectory';
 import Customer360 from './features/customers/Customer360';
+import ChurnRiskDashboard from './features/customers/ChurnRiskDashboard';
 import FinanceDashboard from './features/finance/FinanceDashboard';
 import OnboardingDashboard from './features/hr/OnboardingDashboard';
 import DispatchRoutingMap from './features/dispatch/DispatchRoutingMap';
@@ -21,9 +23,11 @@ function App() {
           <Route path="/dispatch" element={<DispatchBoard />} />
           <Route path="/dispatch/routing" element={<DispatchRoutingMap />} />
           <Route path="/map" element={<CanvassMap />} />
+          <Route path="/sales/agreements" element={<AgreementGenerator />} />
           <Route path="/hr" element={<StaffDirectory />} />
           <Route path="/hr/onboarding" element={<OnboardingDashboard />} />
           <Route path="/customers" element={<CustomerDirectory />} />
+          <Route path="/customers/churn-risk" element={<ChurnRiskDashboard />} />
           <Route path="/customers/:id" element={<Customer360 />} />
           <Route path="/finance" element={<FinanceDashboard />} />
         </Routes>

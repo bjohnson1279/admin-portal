@@ -25,6 +25,11 @@ export default function CustomerDirectory() {
             <p className="text-gray-500 text-sm">Manage accounts and communication history.</p>
           </div>
         </div>
+        <div>
+          <Link to="/customers/churn-risk" className="bg-red-50 text-red-600 hover:bg-red-100 px-4 py-2 rounded-lg text-sm font-medium border border-red-200 transition-colors">
+            View Churn Risks
+          </Link>
+        </div>
       </div>
 
       <div className="grid gap-4">
