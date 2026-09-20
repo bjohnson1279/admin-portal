@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Layout from './components/layout/Layout';
 import Dashboard from './features/dashboard/Dashboard';
@@ -14,6 +15,17 @@ import OnboardingDashboard from './features/hr/OnboardingDashboard';
 import DispatchRoutingMap from './features/dispatch/DispatchRoutingMap';
 
 function App() {
+  useEffect(() => {
+    const evtSource = new EventSource('http://localhost:8000/api/events');
+    evtSource.addEventListener('sms_received', (e) => {
+      alert('New SMS received!');
+    });
+    evtSource.addEventListener('tech_updated', (e) => {
+      window.dispatchEvent(new CustomEvent('tech_updated', { detail: JSON.parse(e.data) }));
+    });
+    return () => evtSource.close();
+  }, []);
+
   return (
     <BrowserRouter>
       <Layout>

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 import { Clock, MapPin, User } from 'lucide-react';
@@ -6,6 +7,15 @@ const API_BASE = 'http://localhost:8002/api/v1';
 
 export default function DispatchBoard() {
   const queryClient = useQueryClient();
+
+  useEffect(() => {
+    const handleTechUpdated = () => {
+      queryClient.invalidateQueries({ queryKey: ['jobs'] });
+      queryClient.invalidateQueries({ queryKey: ['technicians'] });
+    };
+    window.addEventListener('tech_updated', handleTechUpdated as EventListener);
+    return () => window.removeEventListener('tech_updated', handleTechUpdated as EventListener);
+  }, [queryClient]);
 
   const { data: jobs = [] } = useQuery({
     queryKey: ['jobs'],

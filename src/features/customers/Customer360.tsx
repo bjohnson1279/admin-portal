@@ -2,6 +2,7 @@ import { useParams, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
 import { Phone, Mail, MessageSquare, StickyNote, ArrowLeft, Pin, MapPin } from 'lucide-react';
+import PropertyPhotoTimeline from './PropertyPhotoTimeline';
 
 const API_BASE = 'http://localhost:8002/api/v1';
 
@@ -99,9 +100,12 @@ export default function Customer360() {
             <h3 className="font-bold text-gray-800 mb-3 border-b pb-2">Service Locations</h3>
             <ul className="space-y-2 text-sm text-gray-600">
               {customer.properties.map((p: any) => (
-                <li key={p.id} className="flex gap-2">
-                  <MapPin size={16} className="flex-shrink-0 mt-0.5 text-gray-400" />
-                  <span>{p.address}<br/>{p.city}, {p.state} {p.zipCode}</span>
+                <li key={p.id} className="flex flex-col gap-2 border-b pb-2 last:border-b-0">
+                  <div className="flex gap-2">
+                    <MapPin size={16} className="flex-shrink-0 mt-0.5 text-gray-400" />
+                    <span>{p.address}<br/>{p.city}, {p.state} {p.zipCode}</span>
+                  </div>
+                  <PropertyPhotoTimeline propertyId={p.id} address={p.address} />
                 </li>
               ))}
             </ul>
