@@ -1,12 +1,13 @@
 import { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, CalendarDays, Briefcase, Map, Users, Contact2, TrendingUp } from 'lucide-react';
+import { LayoutDashboard, CalendarDays, Briefcase, Map, Users, Contact2, TrendingUp, MessageSquare } from 'lucide-react';
 
 export default function Layout({ children }: { children: ReactNode }) {
   const location = useLocation();
   
   const navItems = [
     { name: 'Dashboard', path: '/', icon: LayoutDashboard },
+    { name: 'Live Support Chat', path: '/chat', icon: MessageSquare },
     { name: 'Customers', path: '/customers', icon: Contact2 },
     { name: 'Dispatch Board', path: '/dispatch', icon: CalendarDays },
     { name: 'Territory Map', path: '/map', icon: Map },

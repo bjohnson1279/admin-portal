@@ -13,11 +13,12 @@ import ChurnRiskDashboard from './features/customers/ChurnRiskDashboard';
 import FinanceDashboard from './features/finance/FinanceDashboard';
 import OnboardingDashboard from './features/hr/OnboardingDashboard';
 import DispatchRoutingMap from './features/dispatch/DispatchRoutingMap';
+import LiveChatInbox from './features/comms/LiveChatInbox';
 
 function App() {
   useEffect(() => {
     const evtSource = new EventSource('http://localhost:8000/api/events');
-    evtSource.addEventListener('sms_received', (e) => {
+    evtSource.addEventListener('sms_received', () => {
       alert('New SMS received!');
     });
     evtSource.addEventListener('tech_updated', (e) => {
@@ -42,6 +43,7 @@ function App() {
           <Route path="/customers/churn-risk" element={<ChurnRiskDashboard />} />
           <Route path="/customers/:id" element={<Customer360 />} />
           <Route path="/finance" element={<FinanceDashboard />} />
+          <Route path="/chat" element={<LiveChatInbox />} />
         </Routes>
       </Layout>
     </BrowserRouter>
