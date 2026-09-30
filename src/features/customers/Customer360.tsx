@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
 import { Phone, Mail, MessageSquare, StickyNote, ArrowLeft, Pin, MapPin } from 'lucide-react';
 import PropertyPhotoTimeline from './PropertyPhotoTimeline';
+import PestRiskCard from '../analytics/PestRiskCard';
 
 const API_BASE = 'http://localhost:8002/api/v1';
 
@@ -105,8 +106,10 @@ export default function Customer360() {
                     <MapPin size={16} className="flex-shrink-0 mt-0.5 text-gray-400" />
                     <span>{p.address}<br/>{p.city}, {p.state} {p.zipCode}</span>
                   </div>
+                  <PestRiskCard propertyId={p.id} address={p.address} />
                   <PropertyPhotoTimeline propertyId={p.id} address={p.address} />
                 </li>
+
               ))}
             </ul>
           </div>

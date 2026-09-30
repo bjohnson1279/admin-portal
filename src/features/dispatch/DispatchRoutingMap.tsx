@@ -1,7 +1,5 @@
-import { useEffect, useState } from 'react';
-
 export default function DispatchRoutingMap() {
-  const [route, setRoute] = useState(null);
+
 
   const handleOptimize = async () => {
     // Scaffold call to /api/v1/routing/optimize

@@ -1,12 +1,5 @@
-import { useState, useEffect } from 'react';
-
 export default function OnboardingDashboard() {
-  const [tasks, setTasks] = useState([]);
 
-  useEffect(() => {
-    // In a real app, this would fetch from /api/v1/hr/onboarding/:id/tasks
-    // For now, it's just scaffolding the UI
-  }, []);
 
   return (
     <div className="p-6">

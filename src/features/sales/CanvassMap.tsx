@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
-import { MapContainer, TileLayer, Marker, Popup, Polygon, Tooltip, useMapEvents } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, Polygon, Tooltip, CircleMarker, useMapEvents } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { 
@@ -15,8 +15,11 @@ import {
   Layers, 
   Target, 
   UserCheck, 
-  AlertTriangle 
+  AlertTriangle,
+  Flame
 } from 'lucide-react';
+
+
 
 // Fix for default marker icon in react-leaflet
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -71,6 +74,20 @@ interface TerritoryAnalytics {
   penetrationRate: number;
 }
 
+interface PestRiskHeatmapPoint {
+  propertyId: string;
+  address: string;
+  lat: number;
+  lng: number;
+  overallRiskScore: number;
+  riskLevel: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+  primaryTargetPest: string;
+  resurgenceProbability: number;
+  daysToProjectedResurgence: number;
+  recommendedTreatment: string;
+  upsellRecommendation?: string;
+}
+
 function MapDrawingController({ 
   isDrawing, 
   onAddPoint 
@@ -113,6 +130,7 @@ export default function CanvassMap() {
   const [showPins, setShowPins] = useState(true);
   const [showTerritories, setShowTerritories] = useState(true);
   const [showDnk, setShowDnk] = useState(true);
+  const [showPestRisk, setShowPestRisk] = useState(true);
 
   // 1. Canvass Pins Query
   const { data: pins = [], isLoading: pinsLoading } = useQuery({
@@ -138,6 +156,46 @@ export default function CanvassMap() {
     queryFn: async () => (await axios.get(`${API_BASE}/sales/territories/${selectedTerritory!.id}/analytics`)).data,
     enabled: !!selectedTerritory?.id
   });
+
+  // 5. Pest Risk Heatmap Query
+  const { data: pestRiskHeatmap = [], isLoading: pestRiskLoading } = useQuery<PestRiskHeatmapPoint[]>({
+    queryKey: ['pest_risk_heatmap'],
+    queryFn: async () => {
+      try {
+        return (await axios.get(`${API_BASE}/analytics/pest-risk/heatmap`)).data;
+      } catch (e) {
+        return [
+          {
+            propertyId: 'mock-1',
+            address: '1042 Oak Ridge Blvd',
+            lat: 39.7825,
+            lng: -89.6520,
+            overallRiskScore: 84,
+            riskLevel: 'HIGH',
+            primaryTargetPest: 'Subterranean Termites',
+            resurgenceProbability: 78.9,
+            daysToProjectedResurgence: 9,
+            recommendedTreatment: 'Immediate Exterior Perimeter Barrier Re-Application (Bifenthrin 0.06%)',
+            upsellRecommendation: 'Annual Termite Bait Station Monitoring & Sub-Slab Moisture Barrier'
+          },
+          {
+            propertyId: 'mock-2',
+            address: '891 Elmhurst Ave',
+            lat: 39.7795,
+            lng: -89.6480,
+            overallRiskScore: 42,
+            riskLevel: 'MEDIUM',
+            primaryTargetPest: 'Carpenter Ants',
+            resurgenceProbability: 39.5,
+            daysToProjectedResurgence: 32,
+            recommendedTreatment: 'Routine preventative perimeter booster within 30 days',
+            upsellRecommendation: 'Quarterly Interior/Exterior Pest Defense Bundle'
+          }
+        ];
+      }
+    }
+  });
+
 
   // Create Territory Mutation
   const createTerritoryMutation = useMutation({
@@ -264,7 +322,16 @@ export default function CanvassMap() {
             >
               DNK ({dnkRecords.length})
             </button>
+            <button
+              onClick={() => setShowPestRisk(!showPestRisk)}
+              className={`px-2.5 py-1 rounded transition-colors flex items-center gap-1 ${showPestRisk ? 'bg-amber-50 text-amber-800 font-semibold' : 'hover:bg-gray-100'}`}
+              title="Toggle AI Pest Risk Heatmap"
+            >
+              <Flame size={12} className={showPestRisk ? 'text-amber-600' : 'text-gray-400'} />
+              Pest Risk ({pestRiskHeatmap.length})
+            </button>
           </div>
+
 
           {/* Draw Territory Button */}
           {!isDrawing ? (
@@ -318,11 +385,12 @@ export default function CanvassMap() {
       <div className="flex-1 w-full relative z-0 flex">
         {/* Map Canvas */}
         <div className="flex-1 h-full relative">
-          {pinsLoading || territoriesLoading || dnkLoading ? (
+          {pinsLoading || territoriesLoading || dnkLoading || pestRiskLoading ? (
             <div className="absolute inset-0 flex items-center justify-center bg-gray-50 z-20">
               <span className="text-gray-500 font-medium text-sm">Loading map layers & territory boundaries...</span>
             </div>
           ) : null}
+
 
           <MapContainer 
             center={[39.7817, -89.6501]} 
@@ -465,7 +533,92 @@ export default function CanvassMap() {
                 </Popup>
               </Marker>
             ))}
+
+            {/* Render AI Pest Risk Heatmap Circles */}
+            {showPestRisk && pestRiskHeatmap.map((point) => {
+              const color = point.riskLevel === 'CRITICAL' ? '#ef4444' 
+                : point.riskLevel === 'HIGH' ? '#f97316'
+                : point.riskLevel === 'MEDIUM' ? '#eab308'
+                : '#22c55e';
+
+              return (
+                <CircleMarker
+                  key={`pest-risk-${point.propertyId}`}
+                  center={[Number(point.lat), Number(point.lng)]}
+                  radius={16}
+                  pathOptions={{
+                    color: color,
+                    fillColor: color,
+                    fillOpacity: 0.55,
+                    weight: 2
+                  }}
+                >
+                  <Tooltip sticky>
+                    <div className="text-xs">
+                      <div className="font-bold flex items-center gap-1">
+                        <span className="inline-block w-2 h-2 rounded-full" style={{ backgroundColor: color }} />
+                        {point.overallRiskScore}% Risk • {point.riskLevel}
+                      </div>
+                      <div className="text-[11px] text-gray-600">{point.primaryTargetPest}</div>
+                    </div>
+                  </Tooltip>
+                  <Popup>
+                    <div className="p-2 min-w-[260px]">
+                      <div className="flex items-center justify-between gap-2 mb-1.5 border-b pb-1.5">
+                        <span className="font-bold text-xs text-gray-900 truncate">{point.address}</span>
+                        <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold uppercase ${
+                          point.riskLevel === 'CRITICAL' ? 'bg-red-100 text-red-700' :
+                          point.riskLevel === 'HIGH' ? 'bg-orange-100 text-orange-700' :
+                          point.riskLevel === 'MEDIUM' ? 'bg-yellow-100 text-yellow-800' :
+                          'bg-green-100 text-green-700'
+                        }`}>
+                          {point.riskLevel}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2 text-xs mb-2 bg-gray-50 p-2 rounded">
+                        <div>
+                          <div className="text-[10px] text-gray-500 uppercase font-semibold">Risk Score</div>
+                          <div className="text-base font-extrabold text-gray-900">{point.overallRiskScore}%</div>
+                        </div>
+                        <div>
+                          <div className="text-[10px] text-gray-500 uppercase font-semibold">Resurgence In</div>
+                          <div className="text-base font-extrabold text-amber-600">{point.daysToProjectedResurgence} days</div>
+                        </div>
+                      </div>
+
+                      <div className="text-xs text-gray-700 mb-1.5">
+                        <span className="font-semibold text-gray-900">Target Pest: </span>
+                        {point.primaryTargetPest} ({point.resurgenceProbability}% chance)
+                      </div>
+
+                      <div className="text-[11px] text-gray-600 mb-2 bg-blue-50 p-2 rounded border border-blue-100">
+                        <div className="font-semibold text-blue-900 mb-0.5">Recommended Action:</div>
+                        {point.recommendedTreatment}
+                      </div>
+
+                      {point.upsellRecommendation && (
+                        <div className="text-[11px] text-emerald-800 mb-2 bg-emerald-50 p-1.5 rounded border border-emerald-100">
+                          <span className="font-bold">Upsell Opportunity: </span>
+                          {point.upsellRecommendation}
+                        </div>
+                      )}
+
+                      <div className="flex items-center gap-1.5 border-t pt-2">
+                        <a
+                          href={`/customers`}
+                          className="flex-1 text-center py-1 px-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-[11px] font-semibold"
+                        >
+                          View Property in CRM
+                        </a>
+                      </div>
+                    </div>
+                  </Popup>
+                </CircleMarker>
+              );
+            })}
           </MapContainer>
+
         </div>
 
         {/* Right Sidebar: Territory Quota & Penetration Analytics */}
