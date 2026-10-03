@@ -4,6 +4,7 @@ import axios from 'axios';
 import { Phone, Mail, MessageSquare, StickyNote, ArrowLeft, Pin, MapPin } from 'lucide-react';
 import PropertyPhotoTimeline from './PropertyPhotoTimeline';
 import PestRiskCard from '../analytics/PestRiskCard';
+import { ActivityFeed } from './ActivityFeed';
 
 const API_BASE = 'http://localhost:8002/api/v1';
 
@@ -92,6 +93,10 @@ export default function Customer360() {
                 </div>
               ))}
             </div>
+          </div>
+          
+          <div className="mt-8">
+            <ActivityFeed entityType="Customer" entityId={id} />
           </div>
         </div>
 

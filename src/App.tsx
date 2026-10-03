@@ -5,6 +5,8 @@ import Dashboard from './features/dashboard/Dashboard';
 import JobBoard from './features/jobs/JobBoard';
 import DispatchBoard from './features/dispatch/DispatchBoard';
 import CanvassMap from './features/sales/CanvassMap';
+import TerritoryManager from './features/sales/TerritoryManager';
+import DoNotKnockManager from './features/sales/DoNotKnockManager';
 import { AgreementGenerator } from './features/sales/AgreementGenerator';
 import StaffDirectory from './features/hr/StaffDirectory';
 import CustomerDirectory from './features/customers/CustomerDirectory';
@@ -36,6 +38,8 @@ function App() {
           <Route path="/dispatch" element={<DispatchBoard />} />
           <Route path="/dispatch/routing" element={<DispatchRoutingMap />} />
           <Route path="/map" element={<CanvassMap />} />
+          <Route path="/sales/territories" element={<TerritoryManager />} />
+          <Route path="/sales/dnk" element={<DoNotKnockManager />} />
           <Route path="/sales/agreements" element={<AgreementGenerator />} />
           <Route path="/hr" element={<StaffDirectory />} />
           <Route path="/hr/onboarding" element={<OnboardingDashboard />} />

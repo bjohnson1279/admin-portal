@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, CalendarDays, Briefcase, Map, Users, Contact2, TrendingUp, MessageSquare } from 'lucide-react';
+import { LayoutDashboard, CalendarDays, Briefcase, Map, MapPin, ShieldAlert, Users, Contact2, TrendingUp, MessageSquare } from 'lucide-react';
 
 export default function Layout({ children }: { children: ReactNode }) {
   const location = useLocation();
@@ -11,6 +11,8 @@ export default function Layout({ children }: { children: ReactNode }) {
     { name: 'Customers', path: '/customers', icon: Contact2 },
     { name: 'Dispatch Board', path: '/dispatch', icon: CalendarDays },
     { name: 'Territory Map', path: '/map', icon: Map },
+    { name: 'Territories', path: '/sales/territories', icon: MapPin },
+    { name: 'Do Not Knock', path: '/sales/dnk', icon: ShieldAlert },
     { name: 'Financials', path: '/finance', icon: TrendingUp },
     { name: 'HR & Staff', path: '/hr', icon: Users },
     { name: 'All Jobs', path: '/jobs', icon: Briefcase },
