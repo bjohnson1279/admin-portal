@@ -7,6 +7,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   
   const navItems = [
     { name: 'Dashboard', path: '/', icon: LayoutDashboard },
+    { name: 'Master Calendar', path: '/calendar', icon: CalendarDays },
     { name: 'Live Support Chat', path: '/chat', icon: MessageSquare },
     { name: 'Customers', path: '/customers', icon: Contact2 },
     { name: 'Dispatch Board', path: '/dispatch', icon: CalendarDays },
@@ -14,6 +15,9 @@ export default function Layout({ children }: { children: ReactNode }) {
     { name: 'Territories', path: '/sales/territories', icon: MapPin },
     { name: 'Do Not Knock', path: '/sales/dnk', icon: ShieldAlert },
     { name: 'Financials', path: '/finance', icon: TrendingUp },
+    { name: 'Labor Analytics', path: '/analytics/labor', icon: TrendingUp },
+    { name: 'Report Export', path: '/analytics/reports', icon: TrendingUp },
+    { name: 'Time Tracking', path: '/dispatch/time', icon: CalendarDays },
     { name: 'HR & Staff', path: '/hr', icon: Users },
     { name: 'All Jobs', path: '/jobs', icon: Briefcase },
   ];

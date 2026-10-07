@@ -16,6 +16,10 @@ import FinanceDashboard from './features/finance/FinanceDashboard';
 import OnboardingDashboard from './features/hr/OnboardingDashboard';
 import DispatchRoutingMap from './features/dispatch/DispatchRoutingMap';
 import LiveChatInbox from './features/comms/LiveChatInbox';
+import { LaborCostDashboard } from './features/analytics/LaborCostDashboard';
+import MasterCalendar from './features/dispatch/MasterCalendar';
+import ReportBuilder from './features/analytics/ReportBuilder';
+import TimeTracker from './features/dispatch/TimeTracker';
 
 function App() {
   useEffect(() => {
@@ -35,6 +39,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/jobs" element={<JobBoard />} />
+          <Route path="/calendar" element={<MasterCalendar />} />
           <Route path="/dispatch" element={<DispatchBoard />} />
           <Route path="/dispatch/routing" element={<DispatchRoutingMap />} />
           <Route path="/map" element={<CanvassMap />} />
@@ -48,6 +53,9 @@ function App() {
           <Route path="/customers/:id" element={<Customer360 />} />
           <Route path="/finance" element={<FinanceDashboard />} />
           <Route path="/chat" element={<LiveChatInbox />} />
+          <Route path="/analytics/labor" element={<LaborCostDashboard />} />
+          <Route path="/analytics/reports" element={<ReportBuilder />} />
+          <Route path="/dispatch/time" element={<TimeTracker />} />
         </Routes>
       </Layout>
     </BrowserRouter>

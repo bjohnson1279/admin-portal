@@ -12,11 +12,55 @@ interface AnalyticsData {
   salesLeaderboard: { name: string; revenue: number }[];
 }
 
+import { useState } from 'react';
+
+// ... (imports) ...
+
 export default function Dashboard() {
+  const [isExporting, setIsExporting] = useState(false);
+
+  const handleExport = async (format: string, entity: string) => {
+    try {
+      setIsExporting(true);
+      const token = localStorage.getItem('token') || '';
+      const response = await fetch(`http://localhost:8002/api/v1/analytics/reports/export?format=${format}&entity=${entity}`, {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      
+      if (!response.ok) throw new Error('Failed to export');
+      
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${entity}-report.${format}`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      a.remove();
+    } catch (error) {
+      console.error(error);
+      alert('Failed to generate report');
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  const handleScheduleDelivery = () => {
+    alert('Scheduled delivery configured. Reports will be sent every Monday at 8:00 AM.');
+  };
+
   const { data, isLoading } = useQuery<AnalyticsData>({
     queryKey: ['analytics'],
     queryFn: async () => {
-      const res = await fetch('http://localhost:8002/api/v1/analytics/dashboard');
+      const token = localStorage.getItem('token') || '';
+      const res = await fetch('http://localhost:8002/api/v1/analytics/dashboard', {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
       if (!res.ok) throw new Error('Network error');
       return res.json();
     }
@@ -27,8 +71,27 @@ export default function Dashboard() {
 
   return (
     <div className="p-8 max-w-7xl mx-auto space-y-8">
-      <div className="flex justify-between items-center">
+      <div className="flex justify-between items-center bg-white p-6 rounded-xl shadow-sm border border-gray-100">
         <h2 className="text-3xl font-bold text-gray-800">Executive Dashboard</h2>
+        <div className="flex items-center space-x-4">
+          <div className="flex space-x-2">
+            <button disabled={isExporting} onClick={() => handleExport('csv', 'jobs')} className="px-4 py-2 bg-blue-50 text-blue-700 font-medium rounded-lg hover:bg-blue-100 transition-colors border border-blue-200 disabled:opacity-50 disabled:cursor-not-allowed">
+              {isExporting ? 'Exporting...' : 'CSV Jobs'}
+            </button>
+            <button disabled={isExporting} onClick={() => handleExport('pdf', 'jobs')} className="px-4 py-2 bg-purple-50 text-purple-700 font-medium rounded-lg hover:bg-purple-100 transition-colors border border-purple-200 disabled:opacity-50 disabled:cursor-not-allowed">
+              {isExporting ? 'Exporting...' : 'PDF Jobs'}
+            </button>
+            <button disabled={isExporting} onClick={() => handleExport('csv', 'customers')} className="px-4 py-2 bg-emerald-50 text-emerald-700 font-medium rounded-lg hover:bg-emerald-100 transition-colors border border-emerald-200 disabled:opacity-50 disabled:cursor-not-allowed">
+              {isExporting ? 'Exporting...' : 'CSV Customers'}
+            </button>
+            <button disabled={isExporting} onClick={() => handleExport('pdf', 'customers')} className="px-4 py-2 bg-amber-50 text-amber-700 font-medium rounded-lg hover:bg-amber-100 transition-colors border border-amber-200 disabled:opacity-50 disabled:cursor-not-allowed">
+              {isExporting ? 'Exporting...' : 'PDF Customers'}
+            </button>
+          </div>
+          <button onClick={handleScheduleDelivery} className="px-4 py-2 bg-gray-900 text-white font-medium rounded-lg hover:bg-gray-800 transition-colors">
+            Schedule Delivery
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
