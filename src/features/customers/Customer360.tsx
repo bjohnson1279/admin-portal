@@ -5,6 +5,7 @@ import { Phone, Mail, MessageSquare, StickyNote, ArrowLeft, Pin, MapPin } from '
 import PropertyPhotoTimeline from './PropertyPhotoTimeline';
 import PestRiskCard from '../analytics/PestRiskCard';
 import { ActivityFeed } from './ActivityFeed';
+import CallbackWorkspace from '../callbacks/CallbackWorkspace';
 
 const API_BASE = 'http://localhost:8002/api/v1';
 
@@ -35,6 +36,7 @@ export default function Customer360() {
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
+      <details><summary>Callback and warranty history</summary><CallbackWorkspace mode="staff" customerId={id} /></details>
       <Link to="/customers" className="text-sm font-medium text-blue-600 hover:text-blue-800 flex items-center gap-1">
         <ArrowLeft size={16} /> Back to Directory
       </Link>

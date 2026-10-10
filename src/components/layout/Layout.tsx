@@ -10,6 +10,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     { name: 'Master Calendar', path: '/calendar', icon: CalendarDays },
     { name: 'Live Support Chat', path: '/chat', icon: MessageSquare },
     { name: 'Customers', path: '/customers', icon: Contact2 },
+    { name: 'Callbacks & Warranty', path: '/callbacks', icon: ShieldAlert },
     { name: 'Dispatch Board', path: '/dispatch', icon: CalendarDays },
     { name: 'Territory Map', path: '/map', icon: Map },
     { name: 'Territories', path: '/sales/territories', icon: MapPin },

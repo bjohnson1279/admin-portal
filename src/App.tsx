@@ -20,6 +20,7 @@ import { LaborCostDashboard } from './features/analytics/LaborCostDashboard';
 import MasterCalendar from './features/dispatch/MasterCalendar';
 import ReportBuilder from './features/analytics/ReportBuilder';
 import TimeTracker from './features/dispatch/TimeTracker';
+import CallbackWorkspace from './features/callbacks/CallbackWorkspace';
 
 function App() {
   useEffect(() => {
@@ -49,6 +50,7 @@ function App() {
           <Route path="/hr" element={<StaffDirectory />} />
           <Route path="/hr/onboarding" element={<OnboardingDashboard />} />
           <Route path="/customers" element={<CustomerDirectory />} />
+          <Route path="/callbacks" element={<CallbackWorkspace mode="staff" />} />
           <Route path="/customers/churn-risk" element={<ChurnRiskDashboard />} />
           <Route path="/customers/:id" element={<Customer360 />} />
           <Route path="/finance" element={<FinanceDashboard />} />

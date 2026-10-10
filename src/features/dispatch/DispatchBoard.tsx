@@ -111,13 +111,15 @@ export default function DispatchBoard() {
 function JobCard({ job, onDragStart }: { job: any, onDragStart: any }) {
   return (
     <div 
-      draggable
+      draggable={job.purpose !== 'return_visit'}
       onDragStart={(e) => onDragStart(e, job.id)}
       className="bg-white p-4 rounded-lg shadow-sm border border-gray-200 cursor-grab active:cursor-grabbing hover:shadow-md transition-shadow"
     >
       <div className="flex justify-between items-start mb-2">
         <span className="font-semibold text-gray-900">{job.customer?.name || 'Unknown Client'}</span>
         <StatusBadge status={job.status} />
+        {job.purpose === 'return_visit' && <span className="text-xs font-semibold text-purple-700">Return visit · {(job.billingDisposition || job.billing_disposition || '').replace('_', ' ')}</span>}
+        {job.purpose === 'return_visit' && <a href={`/callbacks?job_id=${job.id}`} className="underline text-blue-700">Manage return visit</a>}
       </div>
       <div className="space-y-1.5 text-sm text-gray-500">
         <div className="flex items-center gap-1.5">
