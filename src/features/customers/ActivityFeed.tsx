@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import axios from 'axios';
 import { format } from 'date-fns';
-import { Clock, User, Shield, Server, FileText } from 'lucide-react';
+import { Clock, Shield, Server, FileText } from 'lucide-react';
 
 interface AuditLog {
   id: string;
@@ -20,7 +19,7 @@ interface ActivityFeedProps {
   entityId?: string;
 }
 
-export const ActivityFeed: React.FC<ActivityFeedProps> = ({ entityType, entityId }) => {
+export const ActivityFeed: React.FC<ActivityFeedProps> = ({ entityId }) => {
   const [logs, setLogs] = useState<AuditLog[]>([]);
   const [loading, setLoading] = useState(true);
 

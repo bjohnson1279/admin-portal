@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import axios from 'axios';
+import axios from '../../auth/apiClient';
 import { Users, Award, DollarSign, AlertCircle } from 'lucide-react';
 
-const API_BASE = 'http://localhost:8002/api/v1';
+const API_BASE = '/api/v1';
 
 export default function StaffDirectory() {
   const { data: staff = [], isLoading } = useQuery({

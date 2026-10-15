@@ -1,0 +1,24 @@
+import {render,screen,fireEvent,waitFor,cleanup} from '@testing-library/react';
+import {beforeEach,afterEach,it,expect,vi} from 'vitest';
+import ProfitabilityWorkspace from './ProfitabilityWorkspace';
+import {profitabilityApi,ProfitabilityError} from './profitabilityApi';
+vi.mock('./profitabilityApi',()=>({profitabilityApi:vi.fn(),profitabilityToken:()=> 'test-token',ProfitabilityError:class extends Error{constructor(public status:number,message:string){super(message);}}}));
+const api=vi.mocked(profitabilityApi);
+const job={id:'job-1',customer_name:'Client',property_address:'Place',currency:'USD',known_cost:'0.00',estimated_cost:'15.00',cost_complete:false,categories:[{category:'labor',revision:1,status:'estimated',amount:'15.00',stale:false,source_reference:'Recorded time'}],sources:{labor:{minutes:30}},history:[]};
+let enabled=true,items:typeof job[]=[];
+beforeEach(()=>{enabled=true;items=[];api.mockReset();api.mockImplementation(async(path,body)=>{
+ if(path==='/settings')return {enabled,currency:'USD',timezone:'America/Denver',policies:[{id:'policy-1',effective_from:'2020-01-01',revision:1,hourly_rate:'30.00'}]} as never;
+ if(path.startsWith('/?'))return {items,has_more:false} as never;
+ if(path==='/job-1')return job as never;
+ if(path.endsWith('/costs'))return job as never;
+ return {} as never;
+});});afterEach(cleanup);
+it('shows actionable empty state and no definitive margin',async()=>{render(<ProfitabilityWorkspace/>);await screen.findByText(/No jobs match/);expect(screen.getByText(/contribution and margin are unavailable/)).toBeTruthy();expect(screen.getByText(/Missing costs do not count/)).toBeTruthy();});
+it('does not load jobs when disabled',async()=>{enabled=false;render(<ProfitabilityWorkspace/>);await screen.findByText(/Cost review is disabled/);expect(api.mock.calls.some(([p])=>p.startsWith('/?'))).toBe(false);});
+it('keeps manager controls and data hidden when permission is denied',async()=>{api.mockRejectedValue(new ProfitabilityError(403,'Manager access required'));render(<ProfitabilityWorkspace/>);await screen.findByText('Manager access required');expect(screen.queryByRole('button',{name:'Record labor policy'})).toBeNull();expect(screen.queryByText('Client')).toBeNull();});
+async function open(){items=[job];render(<ProfitabilityWorkspace/>);fireEvent.click(await screen.findByRole('button',{name:'Review Client'}));await screen.findByRole('heading',{name:'Record or correct a category total'});}
+function fill(){fireEvent.change(screen.getByLabelText('Service date'),{target:{value:'2025-06-01'}});fireEvent.change(screen.getByLabelText('Evidence reference'),{target:{value:'Time record'}});fireEvent.change(screen.getByLabelText('Evidence or correction reason'),{target:{value:'Provisional cost review'}});}
+it('records time evidence as estimated with the current category revision',async()=>{await open();fill();expect((screen.getByLabelText('Evidence status') as HTMLSelectElement).disabled).toBe(true);fireEvent.click(screen.getByRole('button',{name:'Record category evidence'}));await screen.findByText('Cost evidence recorded.');const body=api.mock.calls.find(([p])=>p.endsWith('/costs'))![1] as Record<string,unknown>;expect(body).toMatchObject({revision:1,status:'estimated',source:'recorded_time',service_date:'2025-06-01'});expect(body.request_key).toBeTruthy();});
+it('retains the original request key after an interrupted write',async()=>{let attempts=0;const original=api.getMockImplementation()!;api.mockImplementation(async(p,b)=>{if(p.endsWith('/costs')&&attempts++===0)throw new ProfitabilityError(0,'Connection interrupted');return original(p,b);});await open();fill();fireEvent.click(screen.getByRole('button',{name:'Record category evidence'}));await screen.findByText('Connection interrupted');fireEvent.click(screen.getByRole('button',{name:'Retry original request'}));await screen.findByText('Cost evidence recorded.');const calls=api.mock.calls.filter(([p])=>p.endsWith('/costs'));expect(calls[0][1]).toEqual(calls[1][1]);});
+it('records confirmed zero through a manual attestation',async()=>{await open();fill();fireEvent.change(screen.getByLabelText('Cost category'),{target:{value:'materials'}});fireEvent.change(screen.getByLabelText('Evidence status'),{target:{value:'zero'}});fireEvent.click(screen.getByRole('button',{name:'Record category evidence'}));await screen.findByText('Cost evidence recorded.');expect(api.mock.calls.find(([p])=>p.endsWith('/costs'))![1]).toMatchObject({category:'materials',status:'zero',amount:'0',source:'manual',revision:0});});
+it('filters by completeness',async()=>{render(<ProfitabilityWorkspace/>);await screen.findByText(/No jobs match/);fireEvent.change(screen.getByLabelText('Cost completeness'),{target:{value:'true'}});await waitFor(()=>expect(api.mock.calls.some(([p])=>p.includes('complete=true'))).toBe(true));});

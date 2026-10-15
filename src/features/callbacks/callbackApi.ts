@@ -1,9 +1,10 @@
+import { apiFetch } from '../../auth/apiClient';
 export const callbackBase = ((import.meta as unknown as { env: Record<string, string> }).env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, '') + '/callbacks';
 export const callbackToken = () => sessionStorage.getItem('crm_access_token');
 export async function watchCallbacks(signal: AbortSignal, changed: () => void) {
   const token = callbackToken();
   if (!token || !navigator.onLine) return;
-  const response = await fetch(callbackBase + '/events', { headers:{ Authorization:`Bearer ${token}` },signal });
+  const response = await apiFetch(callbackBase + '/events', { headers:{ Authorization:`Bearer ${token}` },signal });
   if (!response.ok || !response.body) return;
   const reader = response.body.getReader(); const decoder = new TextDecoder(); let buffer = '';
   try {
@@ -32,7 +33,7 @@ export async function callbackApi<T>(path: string, body?: unknown): Promise<T> {
     const cached = sessionStorage.getItem(cacheKey);
     if (cached) return JSON.parse(cached) as T;
   }
-  const response = await fetch(callbackBase + path, {
+  const response = await apiFetch(callbackBase + path, {
     method: body === undefined ? 'GET' : 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     body: body === undefined ? undefined : JSON.stringify(body),

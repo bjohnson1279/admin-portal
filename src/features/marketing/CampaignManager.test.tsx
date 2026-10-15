@@ -3,9 +3,9 @@ import { describe, it, expect, vi } from 'vitest';
 import CampaignManager from './CampaignManager';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import axios from 'axios';
+import axios from '../../auth/apiClient';
 
-vi.mock('axios');
+vi.mock('../../auth/apiClient', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false } },
@@ -70,7 +70,7 @@ describe('CampaignManager', () => {
 
     await waitFor(() => {
       // The mock should be called with POST
-      expect(axios.post).toHaveBeenCalledWith('http://localhost:8002/api/v1/marketing/campaigns', expect.objectContaining({
+      expect(axios.post).toHaveBeenCalledWith('/api/v1/marketing/campaigns', expect.objectContaining({
         name: 'New Test Campaign',
       }));
     });

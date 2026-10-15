@@ -1,3 +1,4 @@
+import { apiFetch } from '../../auth/apiClient';
 import { useState } from 'react';
 import { Download, FileText, Calendar, Filter } from 'lucide-react';
 
@@ -9,8 +10,8 @@ export default function ReportBuilder() {
   const handleExport = async () => {
     try {
       setIsExporting(true);
-      const token = localStorage.getItem('token') || '';
-      const response = await fetch(`http://localhost:8002/api/v1/analytics/reports/export?type=${reportType}&format=${format}`, {
+      const token = sessionStorage.getItem('crm_access_token') || '';
+      const response = await apiFetch(`/api/v1/analytics/reports/export?type=${reportType}&format=${format}`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }

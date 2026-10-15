@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import axios from 'axios';
+import axios from '../../auth/apiClient';
 import { MapContainer, TileLayer, Marker, Popup, Polygon, Tooltip, CircleMarker, useMapEvents } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
@@ -38,7 +38,7 @@ const dnkIcon = L.divIcon({
   popupAnchor: [0, -14],
 });
 
-const API_BASE = 'http://localhost:8002/api/v1';
+const API_BASE = '/api/v1';
 
 interface Territory {
   id: string;

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import axios from 'axios';
+import axios from '../../auth/apiClient';
 import { ShieldAlert, Trash2, Search, Upload } from 'lucide-react';
 
 interface DoNotKnockRecord {
@@ -11,12 +11,7 @@ interface DoNotKnockRecord {
   createdAt: string;
 }
 
-const api = axios.create({
-  baseURL: 'http://localhost:8000',
-  headers: {
-    Authorization: 'Bearer development-token-123'
-  }
-});
+const api = axios;
 
 export default function DoNotKnockManager() {
   const queryClient = useQueryClient();

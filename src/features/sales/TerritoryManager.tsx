@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import axios from 'axios';
+import axios from '../../auth/apiClient';
 import { MapPin, CheckCircle, XCircle, Edit, Trash2 } from 'lucide-react';
 
 interface Territory {
@@ -14,12 +14,7 @@ interface Territory {
   isActive: boolean;
 }
 
-const api = axios.create({
-  baseURL: 'http://localhost:8000',
-  headers: {
-    Authorization: 'Bearer development-token-123'
-  }
-});
+const api = axios;
 
 export default function TerritoryManager() {
   const queryClient = useQueryClient();

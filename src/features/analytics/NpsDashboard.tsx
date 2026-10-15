@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react';
-import axios from 'axios';
+import { useEffect, useState } from 'react';
+import axios from '../../auth/apiClient';
 import { Star, TrendingUp, TrendingDown, Minus, MessageCircle } from 'lucide-react';
 
-const API_BASE = 'http://localhost:8002/api/v1';
+const API_BASE = '/api/v1';
 
 interface TechnicianScore {
   technicianId: string;

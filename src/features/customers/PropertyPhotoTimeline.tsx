@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 
-import axios from 'axios';
+import axios from '../../auth/apiClient';
 
-const API_BASE = 'http://localhost:8002/api/v1';
+const API_BASE = '/api/v1';
 
 export default function PropertyPhotoTimeline({ propertyId, address }: { propertyId: string, address: string }) {
   const [photos, setPhotos] = useState<any[]>([]);
@@ -21,7 +21,7 @@ export default function PropertyPhotoTimeline({ propertyId, address }: { propert
       <div className="flex overflow-x-auto gap-4 pb-2">
         {photos.map(photo => (
           <div key={photo.id} className="min-w-[150px]">
-            <img src={`http://localhost:8002${photo.url}`} alt={photo.caption} className="w-[150px] h-[100px] object-cover rounded" />
+            <img src={`${photo.url}`} alt={photo.caption} className="w-[150px] h-[100px] object-cover rounded" />
             <p className="text-xs mt-1 truncate">{photo.caption}</p>
             <p className="text-xs text-gray-400">{new Date(photo.uploaded_at || photo.uploadedAt).toLocaleDateString()}</p>
           </div>

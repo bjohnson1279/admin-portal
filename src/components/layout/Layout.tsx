@@ -1,8 +1,11 @@
+import { useStaffEvents } from '../../auth/useStaffEvents';
+import { setSession } from '../../auth/session';
 import { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { LayoutDashboard, CalendarDays, Briefcase, Map, MapPin, ShieldAlert, Users, Contact2, TrendingUp, MessageSquare } from 'lucide-react';
 
 export default function Layout({ children }: { children: ReactNode }) {
+  useStaffEvents();
   const location = useLocation();
   
   const navItems = [
@@ -11,6 +14,12 @@ export default function Layout({ children }: { children: ReactNode }) {
     { name: 'Live Support Chat', path: '/chat', icon: MessageSquare },
     { name: 'Customers', path: '/customers', icon: Contact2 },
     { name: 'Callbacks & Warranty', path: '/callbacks', icon: ShieldAlert },
+    { name: 'Inspections', path: '/inspections', icon: ShieldAlert },
+    { name: 'Bait stations & devices', path: '/devices', icon: ShieldAlert },
+    { name: 'Commercial accounts', path: '/commercial', icon: ShieldAlert },
+    { name: 'Job cost review', path: '/profitability', icon: ShieldAlert },
+    { name: 'Recurring exceptions', path: '/recurring', icon: ShieldAlert },
+    { name: 'Product catalog', path: '/catalog', icon: ShieldAlert },
     { name: 'Dispatch Board', path: '/dispatch', icon: CalendarDays },
     { name: 'Territory Map', path: '/map', icon: Map },
     { name: 'Territories', path: '/sales/territories', icon: MapPin },
@@ -24,13 +33,13 @@ export default function Layout({ children }: { children: ReactNode }) {
   ];
 
   return (
-    <div className="flex h-screen bg-gray-50">
+    <div className="flex h-screen overflow-hidden bg-gray-50">
       {/* Sidebar */}
-      <aside className="w-64 bg-slate-900 text-slate-300 flex flex-col">
+      <aside className="w-64 shrink-0 h-full overflow-y-auto bg-slate-900 text-slate-300 flex flex-col">
         <div className="p-6">
           <h1 className="text-2xl font-bold text-white tracking-tight">CRM Admin</h1>
         </div>
-        <nav className="flex-1 px-4 space-y-1">
+        <nav className="flex-1 px-4 pb-4 space-y-1">
           {navItems.map((item) => {
             const isActive = location.pathname === item.path;
             const Icon = item.icon;
@@ -52,10 +61,11 @@ export default function Layout({ children }: { children: ReactNode }) {
 
       {/* Main Content */}
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <header className="bg-white border-b border-gray-200 h-16 flex items-center px-8 shadow-sm">
+        <header className="bg-white border-b border-gray-200 h-16 shrink-0 flex items-center justify-between px-8 shadow-sm">
           <h2 className="text-xl font-semibold text-gray-800">
             {navItems.find(i => i.path === location.pathname)?.name || 'Admin Portal'}
           </h2>
+          <button onClick={() => setSession()} className="text-sm underline">Sign out</button>
         </header>
         <div className="flex-1 p-8 overflow-auto">
           {children}

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import axios from 'axios';
+import axios from '../../auth/apiClient';
 
 export const AgreementGenerator: React.FC = () => {
   const [formData, setFormData] = useState({

@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import axios from 'axios';
+import axios from '../../auth/apiClient';
 
 // Currently defaults to Express API port 8002. Can be dynamic via ENV
-const API_URL = 'http://localhost:8002/api/v1';
+const API_URL = '/api/v1';
 
 export default function JobBoard() {
   const { data: jobs, isLoading } = useQuery({

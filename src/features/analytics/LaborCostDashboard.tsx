@@ -1,3 +1,4 @@
+import { apiFetch } from '../../auth/apiClient';
 import React, { useEffect, useState } from 'react';
 
 interface LaborCost {
@@ -13,7 +14,7 @@ export const LaborCostDashboard: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch('http://localhost:8000/api/analytics/labor-costs')
+    apiFetch('/api/analytics/labor-costs')
       .then((res) => {
         if (!res.ok) throw new Error('Failed to fetch labor costs');
         return res.json();

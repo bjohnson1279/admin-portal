@@ -1,3 +1,4 @@
+import { apiFetch } from '../../auth/apiClient';
 import { useQuery } from '@tanstack/react-query';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { TrendingUp, Users, DollarSign, Briefcase } from 'lucide-react';
@@ -22,8 +23,8 @@ export default function Dashboard() {
   const handleExport = async (format: string, entity: string) => {
     try {
       setIsExporting(true);
-      const token = localStorage.getItem('token') || '';
-      const response = await fetch(`http://localhost:8002/api/v1/analytics/reports/export?format=${format}&entity=${entity}`, {
+      const token = sessionStorage.getItem('crm_access_token') || '';
+      const response = await apiFetch(`/api/v1/analytics/reports/export?format=${format}&entity=${entity}`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -55,8 +56,8 @@ export default function Dashboard() {
   const { data, isLoading } = useQuery<AnalyticsData>({
     queryKey: ['analytics'],
     queryFn: async () => {
-      const token = localStorage.getItem('token') || '';
-      const res = await fetch('http://localhost:8002/api/v1/analytics/dashboard', {
+      const token = sessionStorage.getItem('crm_access_token') || '';
+      const res = await apiFetch('/api/v1/analytics/dashboard', {
         headers: {
           'Authorization': `Bearer ${token}`
         }

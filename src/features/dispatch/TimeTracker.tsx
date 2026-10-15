@@ -1,14 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
-import axios from 'axios';
+import axios from '../../auth/apiClient';
 import { Clock, MapPin, Truck, CheckCircle2 } from 'lucide-react';
 
-const API_BASE = 'http://localhost:8002/api/v1';
+const API_BASE = '/api/v1';
 
 export default function TimeTracker() {
   const { data: jobs = [], isLoading } = useQuery({
     queryKey: ['jobs'],
     queryFn: async () => {
-      const token = localStorage.getItem('token') || '';
+      const token = sessionStorage.getItem('crm_access_token') || '';
       return (await axios.get(`${API_BASE}/jobs`, { headers: { Authorization: `Bearer ${token}` } })).data;
     }
   });
@@ -16,7 +16,7 @@ export default function TimeTracker() {
   const { data: technicians = [] } = useQuery({
     queryKey: ['technicians'],
     queryFn: async () => {
-      const token = localStorage.getItem('token') || '';
+      const token = sessionStorage.getItem('crm_access_token') || '';
       return (await axios.get(`${API_BASE}/technicians`, { headers: { Authorization: `Bearer ${token}` } })).data;
     }
   });
@@ -64,7 +64,7 @@ export default function TimeTracker() {
                     {!isOnSite ? (
                       <button 
                         onClick={async () => {
-                          const token = localStorage.getItem('token') || '';
+                          const token = sessionStorage.getItem('crm_access_token') || '';
                           try {
                             await axios.post(`${API_BASE}/jobs/${techJob.id}/clock-in`, {}, {
                               headers: { Authorization: `Bearer ${token}` }
@@ -82,7 +82,7 @@ export default function TimeTracker() {
                     ) : (
                       <button 
                         onClick={async () => {
-                          const token = localStorage.getItem('token') || '';
+                          const token = sessionStorage.getItem('crm_access_token') || '';
                           try {
                             await axios.post(`${API_BASE}/jobs/${techJob.id}/clock-out`, {}, {
                               headers: { Authorization: `Bearer ${token}` }
@@ -110,7 +110,7 @@ export default function TimeTracker() {
   );
 }
 
-function StatusIcon({ isOnSite, isDriving, techJob }: any) {
+function StatusIcon({ isOnSite, techJob }: any) {
   if (!techJob) return <span className="text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded-full">Available</span>;
   if (isOnSite) {
     return (

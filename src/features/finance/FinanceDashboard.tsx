@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
-import axios from 'axios';
+import axios from '../../auth/apiClient';
 import { TrendingUp, DollarSign, FileText, AlertCircle } from 'lucide-react';
 import InvoiceList from './InvoiceList';
 
-const API_BASE = 'http://localhost:8002/api/v1';
+const API_BASE = '/api/v1';
 
 export default function FinanceDashboard() {
   const { data: report, isLoading } = useQuery({

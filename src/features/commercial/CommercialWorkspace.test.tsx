@@ -1,0 +1,29 @@
+import {render,screen,fireEvent,waitFor,cleanup} from '@testing-library/react';
+import {beforeEach,afterEach,it,expect,vi} from 'vitest';
+import CommercialWorkspace from './CommercialWorkspace';
+import {commercialApi,CommercialError} from './commercialApi';
+vi.mock('./commercialApi',()=>({commercialApi:vi.fn(),commercialToken:()=> 'test-token',CommercialError:class extends Error{constructor(public status:number,message:string){super(message);}}}));
+const api=vi.mocked(commercialApi);
+const account={id:'account-1',code:'ACME',name:'Acme Stores',state:'active',version:1,owner_id:'owner-1',owner_name:'manager@example.test',active_site_count:1,ownership_review_count:0,contact_review_count:0};
+const site={id:'site-1',code:'NORTH',name:'North branch',state:'active',version:1,property_id:'property-1',customer_id:'customer-1',customer_name:'Local customer',property_address:'North address',timezone:'America/Denver',ownership_valid:true,dependencies:{active_jobs:1,active_contracts:0,active_devices:0,open_callbacks:0}};
+let role='MANAGER',enabled=true,accounts:typeof account[]=[],sites:typeof site[]=[];
+beforeEach(()=>{role='MANAGER';enabled=true;accounts=[];sites=[];api.mockReset();api.mockImplementation(async(path,body)=>{
+ if(path==='/settings')return {enabled,role} as never;
+ if(path.startsWith('/?'))return {items:accounts,has_more:false} as never;
+ if(path==='/account-1')return account as never;
+ if(path.startsWith('/account-1/sites?'))return {items:sites,has_more:false} as never;
+ if(path.startsWith('/account-1/contacts?')||path.startsWith('/account-1/events?'))return {items:[],has_more:false} as never;
+ if(path.startsWith('/options'))return {items:[],has_more:false} as never;
+ if(path==='/')return account as never;
+ if(path.endsWith('/sites'))return site as never;
+ return account as never;
+});});afterEach(cleanup);
+it('shows an actionable empty state and membership boundaries',async()=>{render(<CommercialWorkspace/>);await screen.findByText(/No accounts match/);expect(screen.getByText(/Membership does not grant portal access/)).toBeTruthy();});
+it('keeps manager mutations out of dispatcher view',async()=>{role='DISPATCHER';render(<CommercialWorkspace/>);await screen.findByText(/No accounts match/);expect(screen.queryByRole('button',{name:'Create account'})).toBeNull();expect(screen.queryByRole('button',{name:'Disable directory'})).toBeNull();});
+it('does not request account lists while disabled',async()=>{enabled=false;render(<CommercialWorkspace/>);await screen.findByText(/Commercial directory is disabled/);expect(api.mock.calls.some(([p])=>p.startsWith('/?'))).toBe(false);});
+it('hides data and manager controls on backend denial',async()=>{api.mockRejectedValue(new CommercialError(403,'Staff directory access required'));render(<CommercialWorkspace/>);await screen.findByText('Staff directory access required');expect(screen.queryByRole('button',{name:'Create account'})).toBeNull();});
+it('retains the original request key after an interrupted account creation',async()=>{let attempts=0;const original=api.getMockImplementation()!;api.mockImplementation(async(p,b)=>{if(p==='/'&&attempts++===0)throw new CommercialError(0,'Connection interrupted');return original(p,b);});render(<CommercialWorkspace/>);await screen.findByText(/No accounts match/);fireEvent.change(screen.getByLabelText('Permanent account code'),{target:{value:'ACME'}});fireEvent.change(screen.getByLabelText('Organization name'),{target:{value:'Acme Stores'}});fireEvent.change(screen.getByLabelText('Action reason'),{target:{value:'Corporate coordination'}});fireEvent.click(screen.getByRole('button',{name:'Create account'}));await screen.findByText('Connection interrupted');fireEvent.click(screen.getByRole('button',{name:'Retry saved directory request'}));await screen.findByText(/Directory change recorded/);const calls=api.mock.calls.filter(([p])=>p==='/');expect(calls[0][1]).toEqual(calls[1][1]);});
+async function open(){accounts=[account];render(<CommercialWorkspace/>);fireEvent.click(await screen.findByRole('button',{name:'Review Acme Stores'}));await screen.findByRole('heading',{name:'Sites'});}
+it('requires acknowledgment before archiving a directory account',async()=>{await open();fireEvent.change(screen.getByLabelText('Action reason'),{target:{value:'Archive directory only'}});expect((screen.getByRole('button',{name:'Archive account directory'}) as HTMLButtonElement).disabled).toBe(true);fireEvent.click(screen.getByLabelText(/I reviewed dependencies/));expect((screen.getByRole('button',{name:'Archive account directory'}) as HTMLButtonElement).disabled).toBe(false);fireEvent.click(screen.getByRole('button',{name:'Archive account directory'}));await waitFor(()=>expect(api.mock.calls.some(([p,b])=>p==='/account-1/archive'&&(b as Record<string,unknown>).acknowledge_dependencies===true)).toBe(true));});
+it('shows stale ownership without exposing current customer/address data',async()=>{sites=[{...site,ownership_valid:false,customer_name:null as never,property_address:null as never}];await open();await screen.findByText(/Ownership review required/);expect(screen.queryByText('North address')).toBeNull();fireEvent.click(screen.getByRole('button',{name:'North branch · NORTH'}));expect((screen.getByRole('button',{name:'Save site'}) as HTMLButtonElement).disabled).toBe(true);});
+it('keeps site contact scopes separate from corporate contacts',async()=>{sites=[site];await open();await screen.findByRole('button',{name:'North branch · NORTH'});fireEvent.change(screen.getByLabelText('Contact scope'),{target:{value:'site-1'}});await waitFor(()=>expect(api.mock.calls.some(([p])=>p.includes('/contacts?')&&p.includes('site_id=site-1'))).toBe(true));await waitFor(()=>expect(api.mock.calls.some(([p])=>p.includes('kind=contacts')&&p.includes('customer_id=customer-1'))).toBe(true));expect(screen.getByText(/Contacts do not gain portal access/)).toBeTruthy();});

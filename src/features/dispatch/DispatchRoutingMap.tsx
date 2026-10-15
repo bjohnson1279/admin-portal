@@ -1,3 +1,4 @@
+import { apiFetch } from '../../auth/apiClient';
 export default function DispatchRoutingMap() {
 
 
@@ -8,10 +9,10 @@ export default function DispatchRoutingMap() {
 
   const handleAutoSchedule = async () => {
     try {
-      const res = await fetch('/api/v1/dispatch/auto-schedule', { method: 'POST' });
+      const res = await apiFetch('/api/v1/dispatch/auto-schedule', { method: 'POST' });
       const schedule = await res.json();
       if (confirm(`Proposed schedule assigns ${schedule.length} jobs. Commit?`)) {
-        await fetch('/api/v1/dispatch/commit-schedule', {
+        await apiFetch('/api/v1/dispatch/commit-schedule', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ schedule })

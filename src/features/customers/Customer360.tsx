@@ -1,13 +1,13 @@
 import { useParams, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import axios from 'axios';
+import axios from '../../auth/apiClient';
 import { Phone, Mail, MessageSquare, StickyNote, ArrowLeft, Pin, MapPin } from 'lucide-react';
 import PropertyPhotoTimeline from './PropertyPhotoTimeline';
 import PestRiskCard from '../analytics/PestRiskCard';
 import { ActivityFeed } from './ActivityFeed';
 import CallbackWorkspace from '../callbacks/CallbackWorkspace';
 
-const API_BASE = 'http://localhost:8002/api/v1';
+const API_BASE = '/api/v1';
 
 export default function Customer360() {
   const { id } = useParams();

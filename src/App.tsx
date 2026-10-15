@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import AuthGate from './auth/AuthGate';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Layout from './components/layout/Layout';
 import Dashboard from './features/dashboard/Dashboard';
@@ -21,21 +21,18 @@ import MasterCalendar from './features/dispatch/MasterCalendar';
 import ReportBuilder from './features/analytics/ReportBuilder';
 import TimeTracker from './features/dispatch/TimeTracker';
 import CallbackWorkspace from './features/callbacks/CallbackWorkspace';
+import InspectionWorkspace from './features/inspections/InspectionWorkspace';
+import DeviceWorkspace from './features/devices/DeviceWorkspace';
+import CommercialWorkspace from './features/commercial/CommercialWorkspace';
+import ProfitabilityWorkspace from './features/profitability/ProfitabilityWorkspace';
+import RecurringWorkspace from './features/recurring/RecurringWorkspace';
+import CatalogWorkspace from './features/catalog/CatalogWorkspace';
 
 function App() {
-  useEffect(() => {
-    const evtSource = new EventSource('http://localhost:8000/api/events');
-    evtSource.addEventListener('sms_received', () => {
-      alert('New SMS received!');
-    });
-    evtSource.addEventListener('tech_updated', (e) => {
-      window.dispatchEvent(new CustomEvent('tech_updated', { detail: JSON.parse(e.data) }));
-    });
-    return () => evtSource.close();
-  }, []);
 
   return (
     <BrowserRouter>
+      <AuthGate>
       <Layout>
         <Routes>
           <Route path="/" element={<Dashboard />} />
@@ -51,6 +48,12 @@ function App() {
           <Route path="/hr/onboarding" element={<OnboardingDashboard />} />
           <Route path="/customers" element={<CustomerDirectory />} />
           <Route path="/callbacks" element={<CallbackWorkspace mode="staff" />} />
+          <Route path="/inspections" element={<InspectionWorkspace mode="staff" />} />
+          <Route path="/devices" element={<DeviceWorkspace mode="staff" />} />
+          <Route path="/commercial" element={<CommercialWorkspace />} />
+          <Route path="/profitability" element={<ProfitabilityWorkspace />} />
+          <Route path="/recurring" element={<RecurringWorkspace />} />
+          <Route path="/catalog" element={<CatalogWorkspace mode="staff" />} />
           <Route path="/customers/churn-risk" element={<ChurnRiskDashboard />} />
           <Route path="/customers/:id" element={<Customer360 />} />
           <Route path="/finance" element={<FinanceDashboard />} />
@@ -60,6 +63,7 @@ function App() {
           <Route path="/dispatch/time" element={<TimeTracker />} />
         </Routes>
       </Layout>
+      </AuthGate>
     </BrowserRouter>
   )
 }

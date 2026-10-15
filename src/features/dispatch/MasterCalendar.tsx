@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import FullCalendar from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/daygrid';
-import axios from 'axios';
+import axios from '../../auth/apiClient';
 import { Calendar } from 'lucide-react';
 
 interface CalendarEvent {
@@ -21,7 +21,7 @@ export default function MasterCalendar() {
   useEffect(() => {
     const fetchCalendar = async () => {
       try {
-        const response = await axios.get('http://localhost:8000/api/v1/jobs/calendar');
+        const response = await axios.get('/api/v1/jobs/calendar');
         setEvents(response.data);
         setError(null);
       } catch (err) {
