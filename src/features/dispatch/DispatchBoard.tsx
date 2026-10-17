@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import axios from '../../auth/apiClient';
 import { Clock, MapPin, User } from 'lucide-react';
+import {useJobPage,JobPageControls} from '../jobs/useJobPage';
 
 const API_BASE = '/api/v1';
 
@@ -17,10 +18,8 @@ export default function DispatchBoard() {
     return () => window.removeEventListener('tech_updated', handleTechUpdated as EventListener);
   }, [queryClient]);
 
-  const { data: jobs = [] } = useQuery({
-    queryKey: ['jobs'],
-    queryFn: async () => (await axios.get(`${API_BASE}/jobs`)).data
-  });
+  const page=useJobPage('dispatch',{active_only:true});
+  const jobs=page.jobs;
 
   const { data: technicians = [] } = useQuery({
     queryKey: ['technicians'],
@@ -56,7 +55,7 @@ export default function DispatchBoard() {
   const unassignedJobs = jobs.filter((j: any) => !j.technicianId);
   
   return (
-    <div className="flex h-[calc(100vh-8rem)] gap-4 overflow-x-auto pb-4">
+    <><JobPageControls result={page}/><p className="text-sm">Showing active jobs on this page.</p><div className="flex h-[calc(100vh-8rem)] gap-4 overflow-x-auto pb-4">
       
       {/* Unassigned Column */}
       <div 
@@ -104,7 +103,7 @@ export default function DispatchBoard() {
         );
       })}
 
-    </div>
+    </div></>
   );
 }
 

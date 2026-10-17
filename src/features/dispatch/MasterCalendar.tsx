@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import FullCalendar from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/daygrid';
-import axios from '../../auth/apiClient';
-import { Calendar } from 'lucide-react';
+import {fetchCalendarPages} from '../jobs/jobPages';
 
 interface CalendarEvent {
   id: string;
@@ -14,25 +13,17 @@ interface CalendarEvent {
 }
 
 export default function MasterCalendar() {
-  const [events, setEvents] = useState<CalendarEvent[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const fetchCalendar = async () => {
-      try {
-        const response = await axios.get('/api/v1/jobs/calendar');
-        setEvents(response.data);
-        setError(null);
-      } catch (err) {
-        console.error('Failed to load calendar events', err);
-        setError('Failed to load calendar events. Please try again.');
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchCalendar();
-  }, []);
+  const [loading,setLoading]=useState(false);
+  const [error,setError]=useState<string|null>(null);
+  const active=useRef<AbortController>();
+  useEffect(()=>()=>active.current?.abort(),[]);
+  const load=useCallback((range:{startStr:string;endStr:string},success:(events:CalendarEvent[])=>void,failure:(error:Error)=>void)=>{
+    active.current?.abort();const controller=new AbortController();active.current=controller;
+    setLoading(true);setError(null);
+    void fetchCalendarPages(range,{},controller.signal).then(events=>{if(!controller.signal.aborted)success(events);}).catch(error=>{
+      if(!controller.signal.aborted){setError(error instanceof Error?error.message:'Failed to load calendar events. Please try again.');failure(error);}
+    }).finally(()=>{if(active.current===controller)setLoading(false);});
+  },[]);
 
   return (
     <div className="space-y-6">
@@ -61,18 +52,12 @@ export default function MasterCalendar() {
       )}
 
       <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
-        {loading ? (
-          <div className="flex items-center justify-center h-96">
-            <div className="animate-spin text-blue-600">
-              <Calendar size={32} />
-            </div>
-          </div>
-        ) : (
+        {loading && <p role="status">Loading calendar events...</p>}
           <div className="h-[700px]">
             <FullCalendar
               plugins={[dayGridPlugin]}
               initialView="dayGridMonth"
-              events={events}
+              events={load}
               headerToolbar={{
                 left: 'prev,next today',
                 center: 'title',
@@ -90,7 +75,6 @@ export default function MasterCalendar() {
               }}
             />
           </div>
-        )}
       </div>
     </div>
   );

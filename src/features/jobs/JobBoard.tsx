@@ -1,17 +1,11 @@
-import { useQuery } from '@tanstack/react-query';
-import axios from '../../auth/apiClient';
+import {useState} from 'react';
+import {useJobPage,JobPageControls} from './useJobPage';
 
-// Currently defaults to Express API port 8002. Can be dynamic via ENV
-const API_URL = '/api/v1';
 
 export default function JobBoard() {
-  const { data: jobs, isLoading } = useQuery({
-    queryKey: ['jobs'],
-    queryFn: async () => {
-      const res = await axios.get(`${API_URL}/jobs`);
-      return res.data;
-    }
-  });
+  const [status,setStatus]=useState('');
+  const result=useJobPage('board',status?{status}:{});
+  const {jobs,isLoading}=result;
 
   return (
     <div className="p-8">
@@ -22,6 +16,8 @@ export default function JobBoard() {
         </button>
       </div>
 
+      <label>Job status <select value={status} onChange={e=>setStatus(e.target.value)}><option value="">All statuses</option>{['draft','scheduled','in_progress','completed','invoiced','cancelled'].map(s=><option key={s} value={s}>{s.replace('_',' ')}</option>)}</select></label>
+      <JobPageControls result={result}/>
       {isLoading ? (
         <p>Loading jobs...</p>
       ) : (

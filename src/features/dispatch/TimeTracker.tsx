@@ -1,17 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import axios from '../../auth/apiClient';
 import { Clock, MapPin, Truck, CheckCircle2 } from 'lucide-react';
+import {useJobPage,JobPageControls} from '../jobs/useJobPage';
 
 const API_BASE = '/api/v1';
 
 export default function TimeTracker() {
-  const { data: jobs = [], isLoading } = useQuery({
-    queryKey: ['jobs'],
-    queryFn: async () => {
-      const token = sessionStorage.getItem('crm_access_token') || '';
-      return (await axios.get(`${API_BASE}/jobs`, { headers: { Authorization: `Bearer ${token}` } })).data;
-    }
-  });
+  const page=useJobPage('time-tracker',{status:'scheduled,in_progress'});
+  const {jobs,isLoading}=page;
 
   const { data: technicians = [] } = useQuery({
     queryKey: ['technicians'],
@@ -31,6 +27,8 @@ export default function TimeTracker() {
         <h2 className="text-3xl font-bold text-gray-800">Technician Time Tracker</h2>
       </div>
 
+      <JobPageControls result={page}/>
+      <p className="text-sm">Technician cards use active jobs on this page.</p>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {technicians.map((tech: any) => {
           const techJob = activeJobs.find((j: any) => j.technicianId === tech.id);
@@ -100,7 +98,7 @@ export default function TimeTracker() {
                   </div>
                 </div>
               ) : (
-                <div className="text-sm text-gray-400 italic">No active jobs currently</div>
+                <div className="text-sm text-gray-400 italic">No active job on this page</div>
               )}
             </div>
           );
