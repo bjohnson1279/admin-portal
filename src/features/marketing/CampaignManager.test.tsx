@@ -57,7 +57,7 @@ describe('CampaignManager', () => {
     expect(screen.getByText('New Campaign')).toBeInTheDocument();
 
     // Fill form
-    const nameInput = screen.getByLabelText('Name');
+    const nameInput = screen.getByLabelText(/Campaign Name/i);
     fireEvent.change(nameInput, { target: { value: 'New Test Campaign' } });
 
     // Submit
@@ -65,7 +65,7 @@ describe('CampaignManager', () => {
       data: { id: '3', name: 'New Test Campaign', status: 'draft' },
     });
 
-    const submitBtn = screen.getByText('Save Campaign');
+    const submitBtn = screen.getByRole('button', { name: /^Save$/i });
     fireEvent.click(submitBtn);
 
     await waitFor(() => {

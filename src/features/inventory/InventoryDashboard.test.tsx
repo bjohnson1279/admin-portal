@@ -1,25 +1,36 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import InventoryDashboard from './InventoryDashboard';
-
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import axios from '../../auth/apiClient';
 
-global.fetch = vi.fn();
-
-const queryClient = new QueryClient({
-  defaultOptions: { queries: { retry: false } },
-});
+vi.mock('../../auth/apiClient', () => ({
+  default: {
+    get: vi.fn(),
+    post: vi.fn(),
+  },
+}));
 
 describe('InventoryDashboard', () => {
+  let queryClient: QueryClient;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+  });
+
   it('renders inventory items from API', async () => {
     const mockItems = [
-      { id: '1', name: 'Premium Filters', sku: 'FLT-001', quantity: 5, minimum_threshold: 10, unit_cost: 25.50 },
-      { id: '2', name: 'Standard Filters', sku: 'FLT-002', quantity: 20, minimum_threshold: 10, unit_cost: 15.00 }
+      { id: '1', name: 'Premium Filters', sku: 'FLT-001', quantity: 5, minimumThreshold: 10, unit_cost: 25.50 },
+      { id: '2', name: 'Standard Filters', sku: 'FLT-002', quantity: 20, minimumThreshold: 10, unit_cost: 15.00 }
     ];
-    
-    (global.fetch as any).mockResolvedValueOnce({
-      ok: true,
-      json: async () => mockItems,
+
+    (axios.get as any).mockImplementation((url: string) => {
+      if (url.includes('/inventory/items')) return Promise.resolve({ data: mockItems });
+      if (url.includes('/inventory/purchase-orders')) return Promise.resolve({ data: [] });
+      return Promise.resolve({ data: {} });
     });
 
     render(
@@ -28,7 +39,7 @@ describe('InventoryDashboard', () => {
       </QueryClientProvider>
     );
 
-    expect(screen.getByText('Inventory Management')).toBeInTheDocument();
+    expect(screen.getByText(/Inventory Management/i)).toBeInTheDocument();
 
     await waitFor(() => {
       expect(screen.getByText('Premium Filters')).toBeInTheDocument();
@@ -41,9 +52,13 @@ describe('InventoryDashboard', () => {
       { id: '1', name: 'Premium Filters', sku: 'FLT-001', quantity: 5, minimumThreshold: 10, unit_cost: 25.50 }
     ];
 
-    (global.fetch as any).mockResolvedValue({
-      ok: true,
-      json: async () => mockItems,
+    (axios.get as any).mockImplementation((url: string) => {
+      if (url.includes('/inventory/items')) return Promise.resolve({ data: mockItems });
+      if (url.includes('/inventory/purchase-orders')) return Promise.resolve({ data: [] });
+      return Promise.resolve({ data: {} });
+    });
+    (axios.post as any).mockResolvedValueOnce({
+      data: { id: 'po-1', itemId: '1', quantity: 20, status: 'draft' },
     });
 
     render(
@@ -61,8 +76,10 @@ describe('InventoryDashboard', () => {
     fireEvent.click(confirmBtn);
 
     await waitFor(() => {
-      // It's using axios actually, let's mock axios or see if it fails.
-      // Wait, the component uses axios, not fetch!
+      expect(axios.post).toHaveBeenCalledWith('/api/v1/inventory/purchase-orders', {
+        itemId: '1',
+        quantity: 20,
+      });
     });
   });
 });

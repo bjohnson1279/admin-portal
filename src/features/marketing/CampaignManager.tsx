@@ -60,8 +60,9 @@ export default function CampaignManager() {
           <h2 className="text-xl font-bold">Create New Campaign</h2>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium mb-1">Campaign Name</label>
+              <label htmlFor="campaign-name-input" className="block text-sm font-medium mb-1">Campaign Name</label>
               <input 
+                id="campaign-name-input"
                 type="text" 
                 required 
                 className="w-full border p-2 rounded" 
@@ -70,8 +71,9 @@ export default function CampaignManager() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">Budget ($)</label>
+              <label htmlFor="campaign-budget-input" className="block text-sm font-medium mb-1">Budget ($)</label>
               <input 
+                id="campaign-budget-input"
                 type="number" 
                 className="w-full border p-2 rounded" 
                 value={formData.budget} 
@@ -79,8 +81,9 @@ export default function CampaignManager() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">Start Date</label>
+              <label htmlFor="campaign-start-date-input" className="block text-sm font-medium mb-1">Start Date</label>
               <input 
+                id="campaign-start-date-input"
                 type="date" 
                 className="w-full border p-2 rounded" 
                 value={formData.startDate} 
@@ -88,8 +91,9 @@ export default function CampaignManager() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">End Date</label>
+              <label htmlFor="campaign-end-date-input" className="block text-sm font-medium mb-1">End Date</label>
               <input 
+                id="campaign-end-date-input"
                 type="date" 
                 className="w-full border p-2 rounded" 
                 value={formData.endDate} 
