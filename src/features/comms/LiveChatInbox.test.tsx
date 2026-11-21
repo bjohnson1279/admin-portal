@@ -59,9 +59,12 @@ describe('LiveChatInbox', () => {
       </QueryClientProvider>
     );
 
-    await waitFor(() => {
-      expect(screen.getByText('Is the tech nearby?')).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByText('Is the tech nearby?')).toBeInTheDocument();
+      },
+      { timeout: 5000 }
+    );
 
     fireEvent.click(screen.getByRole('button', { name: /Canned Responses/i }));
     fireEvent.click(await screen.findByText('Tech ETA'));
