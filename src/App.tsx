@@ -27,6 +27,12 @@ import CommercialWorkspace from './features/commercial/CommercialWorkspace';
 import ProfitabilityWorkspace from './features/profitability/ProfitabilityWorkspace';
 import RecurringWorkspace from './features/recurring/RecurringWorkspace';
 import CatalogWorkspace from './features/catalog/CatalogWorkspace';
+import CampaignManager from './features/marketing/CampaignManager';
+import InventoryDashboard from './features/inventory/InventoryDashboard';
+import LiveMap from './features/dispatch/LiveMap';
+import QuotesList from './features/finance/QuotesList';
+import ErpSyncDashboard from './features/finance/ErpSyncDashboard';
+import NpsDashboard from './features/analytics/NpsDashboard';
 
 function App() {
 
@@ -39,11 +45,14 @@ function App() {
           <Route path="/jobs" element={<JobBoard />} />
           <Route path="/calendar" element={<MasterCalendar />} />
           <Route path="/dispatch" element={<DispatchBoard />} />
+          <Route path="/dispatch/live" element={<LiveMap />} />
           <Route path="/dispatch/routing" element={<DispatchRoutingMap />} />
           <Route path="/map" element={<CanvassMap />} />
           <Route path="/sales/territories" element={<TerritoryManager />} />
           <Route path="/sales/dnk" element={<DoNotKnockManager />} />
           <Route path="/sales/agreements" element={<AgreementGenerator />} />
+          <Route path="/marketing" element={<CampaignManager />} />
+          <Route path="/inventory" element={<InventoryDashboard />} />
           <Route path="/hr" element={<StaffDirectory />} />
           <Route path="/hr/onboarding" element={<OnboardingDashboard />} />
           <Route path="/customers" element={<CustomerDirectory />} />
@@ -57,8 +66,11 @@ function App() {
           <Route path="/customers/churn-risk" element={<ChurnRiskDashboard />} />
           <Route path="/customers/:id" element={<Customer360 />} />
           <Route path="/finance" element={<FinanceDashboard />} />
+          <Route path="/finance/quotes" element={<QuotesList />} />
+          <Route path="/finance/erp-sync" element={<ErpSyncDashboard />} />
           <Route path="/chat" element={<LiveChatInbox />} />
           <Route path="/analytics/labor" element={<LaborCostDashboard />} />
+          <Route path="/analytics/nps" element={<NpsDashboard />} />
           <Route path="/analytics/reports" element={<ReportBuilder />} />
           <Route path="/dispatch/time" element={<TimeTracker />} />
         </Routes>

@@ -2,7 +2,7 @@ import { useStaffEvents } from '../../auth/useStaffEvents';
 import { setSession } from '../../auth/session';
 import { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, CalendarDays, Briefcase, Map, MapPin, ShieldAlert, Users, Contact2, TrendingUp, MessageSquare } from 'lucide-react';
+import { LayoutDashboard, CalendarDays, Briefcase, Map, MapPin, ShieldAlert, Users, Contact2, TrendingUp, MessageSquare, Megaphone, Package, Navigation, FileText, Database, Star } from 'lucide-react';
 
 export default function Layout({ children }: { children: ReactNode }) {
   useStaffEvents();
@@ -21,11 +21,17 @@ export default function Layout({ children }: { children: ReactNode }) {
     { name: 'Recurring exceptions', path: '/recurring', icon: ShieldAlert },
     { name: 'Product catalog', path: '/catalog', icon: ShieldAlert },
     { name: 'Dispatch Board', path: '/dispatch', icon: CalendarDays },
+    { name: 'Live Tech Map', path: '/dispatch/live', icon: Navigation },
     { name: 'Territory Map', path: '/map', icon: Map },
     { name: 'Territories', path: '/sales/territories', icon: MapPin },
     { name: 'Do Not Knock', path: '/sales/dnk', icon: ShieldAlert },
+    { name: 'Marketing Campaigns', path: '/marketing', icon: Megaphone },
+    { name: 'Inventory & EPA', path: '/inventory', icon: Package },
     { name: 'Financials', path: '/finance', icon: TrendingUp },
+    { name: 'Quotes', path: '/finance/quotes', icon: FileText },
+    { name: 'ERP Sync', path: '/finance/erp-sync', icon: Database },
     { name: 'Labor Analytics', path: '/analytics/labor', icon: TrendingUp },
+    { name: 'NPS Satisfaction', path: '/analytics/nps', icon: Star },
     { name: 'Report Export', path: '/analytics/reports', icon: TrendingUp },
     { name: 'Time Tracking', path: '/dispatch/time', icon: CalendarDays },
     { name: 'HR & Staff', path: '/hr', icon: Users },
