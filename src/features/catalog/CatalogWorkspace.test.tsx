@@ -10,6 +10,7 @@ let role='MANAGER',items:typeof product[]=[];
 beforeEach(()=>{role='MANAGER';items=[];api.mockReset();api.mockImplementation(async(path,body)=>{
  if(path==='/settings')return {enabled:true,role} as never;
  if(path==='/options')return [] as never;
+ if(path==='/compliance-summary')return {total_products:12,active_verified_count:9,in_review_count:2,draft_count:1,expired_review_count:0} as never;
  if(path.startsWith('/?'))return {items,has_more:false} as never;
  if(body)return product as never;
  return product as never;
@@ -51,4 +52,11 @@ it('retains the same key and payload when retrying an unconfirmed create',async(
  fireEvent.click(screen.getByRole('button',{name:'Create product draft'}));await screen.findByRole('button',{name:'Retry unconfirmed action'});
  const first=api.mock.calls.find(([path])=>path==='/')?.[1];interrupted=false;fireEvent.click(screen.getByRole('button',{name:'Retry unconfirmed action'}));
  await waitFor(()=>expect(api.mock.calls.filter(([path])=>path==='/')).toHaveLength(2));expect(api.mock.calls.filter(([path])=>path==='/')[1][1]).toEqual(first);
+});
+it('loads and displays the catalog compliance summary',async()=>{
+ render(<CatalogWorkspace mode="staff"/>);await screen.findByText(/No products match/);
+ fireEvent.click(screen.getByRole('button',{name:'Load compliance summary'}));
+ await screen.findByRole('region',{name:'Catalog compliance summary'});
+ expect(screen.getByText(/Total products: 12/)).toBeTruthy();
+ expect(screen.getByText(/Active verified: 9/)).toBeTruthy();
 });

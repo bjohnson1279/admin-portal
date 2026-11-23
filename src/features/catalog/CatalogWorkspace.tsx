@@ -12,6 +12,7 @@ export default function CatalogWorkspace({mode,jobId}:{mode:'staff'|'technician'
  const [checks,setChecks]=useState(noChecks),[reviewDue,setReviewDue]=useState('');
  const [docType,setDocType]=useState('label'),[docName,setDocName]=useState(''),[sourceKind,setSourceKind]=useState('manufacturer'),[authority,setAuthority]=useState(''),[sourceUrl,setSourceUrl]=useState(''),[sourceDate,setSourceDate]=useState(''),[dateReason,setDateReason]=useState(''),[retrieved,setRetrieved]=useState(localNow),[file,setFile]=useState<File>();
  const [busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[pending,setPending]=useState<{path:string;body:Record<string,unknown>}>();
+ const [compliance,setCompliance]=useState<{total_products:number;active_verified_count:number;in_review_count:number;draft_count:number;expired_review_count:number}>();
  const current=product?.versions.find(v=>v.revision===revision),manager=['MANAGER','SUPER_ADMIN'].includes(role),blocked=busy||!!pending;
  const editable=mode==='staff'&&(!product||current?.status==='draft');
  useEffect(()=>{const timer=setInterval(()=>setToken(catalogToken()),2000);return()=>clearInterval(timer);},[]);
@@ -57,6 +58,8 @@ export default function CatalogWorkspace({mode,jobId}:{mode:'staff'|'technician'
   {enabled&&<>
    {mode==='staff'&&<label>Version status <select disabled={blocked||dirty} value={filter} onChange={e=>{setOffset(0);setFilter(e.target.value);}}><option value="">All versions</option>{['draft','in_review','active','rejected','superseded','withdrawn'].map(s=><option key={s}>{s}</option>)}</select></label>}
    <button disabled={busy||dirty} onClick={async()=>{setBusy(true);try{await load();if(product)await open(product.id);}catch(e){fail(e);}finally{setBusy(false);}}}>Refresh</button>
+   {mode==='staff'&&<button disabled={busy} onClick={async()=>{setBusy(true);try{setCompliance(await catalogApi('/compliance-summary'));}catch(e){fail(e);}finally{setBusy(false);}}}>Load compliance summary</button>}
+   {compliance&&<section aria-label="Catalog compliance summary" className="border rounded p-3"><p>Total products: {compliance.total_products} · Active verified: {compliance.active_verified_count} · In review: {compliance.in_review_count} · Drafts: {compliance.draft_count} · Expired reviews: {compliance.expired_review_count}</p></section>}
    {items.length===0?<p>{mode==='staff'?'No products match this view. Create a draft with source-backed product details.':'No active, review-current product references are available for this assigned job.'}</p>:<ul>{items.map(p=><li key={p.id}><button disabled={blocked||dirty} onClick={()=>open(p.id)}>{p.code} — {p.versions[p.versions.length-1]?.data.trade_name}</button></li>)}</ul>}
    <button disabled={blocked||dirty||offset===0} onClick={()=>setOffset(o=>Math.max(0,o-25))}>Previous</button> <button disabled={blocked||dirty||!more} onClick={()=>setOffset(o=>o+25)}>Next</button>
    {product&&<div><h3 className="font-semibold">{product.code}</h3><label>Product version <select disabled={blocked||dirty} value={revision} onChange={e=>choose(product,Number(e.target.value))}>{product.versions.map(v=><option key={v.revision} value={v.revision}>{v.revision} · {v.status.replace(/_/g,' ')}</option>)}</select></label>

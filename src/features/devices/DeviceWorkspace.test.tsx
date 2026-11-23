@@ -46,3 +46,18 @@ it('retries unconfirmed registration using the identical payload',async()=>{
  failNetwork=false;fireEvent.click(screen.getByRole('button',{name:'Retry unconfirmed action'}));
  await waitFor(()=>expect(api.mock.calls.filter(([path])=>path==='/')).toHaveLength(2));expect(api.mock.calls.filter(([path])=>path==='/')[1][1]).toEqual(first);
 });
+it('records a field service visit for an installed device',async()=>{
+ const installed={...device,lifecycle:'installed'};items=[installed];api.mockImplementation(async(path,body)=>{
+  if(path==='/settings')return {enabled:true,role:'TECHNICIAN'} as never;
+  if(path.startsWith('/?'))return {items,has_more:false} as never;
+  return installed as never;
+ });
+ render(<DeviceWorkspace mode="technician" jobId="job-1"/>);
+ fireEvent.click(await screen.findByRole('button',{name:/BS-001/}));
+ fireEvent.change(await screen.findByLabelText('Activity level'),{target:{value:'moderate'}});
+ fireEvent.change(screen.getByLabelText('Bait consumed (%)'),{target:{value:'40'}});
+ fireEvent.change(screen.getByLabelText('Action taken'),{target:{value:'Replaced bait block and cleaned tray'}});
+ fireEvent.click(screen.getByRole('button',{name:'Record service visit'}));
+ await screen.findByText('Field service visit recorded.');
+ expect(api).toHaveBeenCalledWith('/device-1/record_service',{activity_level:'moderate',bait_consumed_pct:40,action_taken:'Replaced bait block and cleaned tray',job_id:'job-1'});
+});
