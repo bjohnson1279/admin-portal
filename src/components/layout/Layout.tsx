@@ -20,6 +20,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     { name: 'Job cost review', path: '/profitability', icon: ShieldAlert },
     { name: 'Recurring exceptions', path: '/recurring', icon: ShieldAlert },
     { name: 'Product catalog', path: '/catalog', icon: ShieldAlert },
+    { name: 'Property playbooks', path: '/playbooks', icon: FileText },
     { name: 'Dispatch Board', path: '/dispatch', icon: CalendarDays },
     { name: 'Live Tech Map', path: '/dispatch/live', icon: Navigation },
     { name: 'Territory Map', path: '/map', icon: Map },

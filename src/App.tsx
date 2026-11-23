@@ -27,6 +27,7 @@ import CommercialWorkspace from './features/commercial/CommercialWorkspace';
 import ProfitabilityWorkspace from './features/profitability/ProfitabilityWorkspace';
 import RecurringWorkspace from './features/recurring/RecurringWorkspace';
 import CatalogWorkspace from './features/catalog/CatalogWorkspace';
+import PlaybookWorkspace from './features/playbooks/PlaybookWorkspace';
 import CampaignManager from './features/marketing/CampaignManager';
 import InventoryDashboard from './features/inventory/InventoryDashboard';
 import LiveMap from './features/dispatch/LiveMap';
@@ -63,6 +64,7 @@ function App() {
           <Route path="/profitability" element={<ProfitabilityWorkspace />} />
           <Route path="/recurring" element={<RecurringWorkspace />} />
           <Route path="/catalog" element={<CatalogWorkspace mode="staff" />} />
+          <Route path="/playbooks" element={<PlaybookWorkspace mode="staff" />} />
           <Route path="/customers/churn-risk" element={<ChurnRiskDashboard />} />
           <Route path="/customers/:id" element={<Customer360 />} />
           <Route path="/finance" element={<FinanceDashboard />} />
