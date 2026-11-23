@@ -50,9 +50,10 @@ beforeEach(() => {
     if (path === '/options')
       return {
         properties: [{ id: 'prop-1', address: '100 Oak Ave', customer_name: 'Client' }],
-        templates: [],
+        templates: [{ id: 'tpl-1', template_key: 'quarterly', title: 'Quarterly Exterior', version: 1 }],
         jobs: [],
       } as never;
+    if (path.startsWith('/completion-check')) return { ready: true, blocking_reasons: [] } as never;
     if (path.startsWith('/?')) return { items: runs } as never;
     if (path.endsWith('/acknowledge')) return { ...sampleRun, state: 'in_progress', version: 2 } as never;
     if (path.endsWith('/submit')) return { ...sampleRun, state: 'submitted', version: 3 } as never;
@@ -119,4 +120,23 @@ it('guides technician from brief acknowledgement to checklist submission and sta
       })
     )
   );
+});
+
+it('assigns and retires checklist templates and checks the completion gate', async () => {
+  runs = [sampleRun];
+  render(<PlaybookWorkspace mode="staff" />);
+  await waitFor(() => expect(screen.getByRole('option', { name: 'Quarterly Exterior (v1)' })).toBeTruthy());
+  fireEvent.change(screen.getByLabelText('Property'), { target: { value: 'prop-1' } });
+  fireEvent.change(screen.getByLabelText('Checklist template'), { target: { value: 'tpl-1' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Assign template' }));
+  await waitFor(() =>
+    expect(api).toHaveBeenCalledWith('/assignments', { property_id: 'prop-1', checklist_version_id: 'tpl-1' })
+  );
+
+  fireEvent.click(screen.getByRole('button', { name: 'Retire template' }));
+  await waitFor(() => expect(api).toHaveBeenCalledWith('/templates/retire', { id: 'tpl-1' }));
+
+  fireEvent.click(await screen.findByRole('button', { name: /100 Oak Ave/ }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Check completion gate' }));
+  await screen.findByText(/Completion gate: Ready for job completion/);
 });

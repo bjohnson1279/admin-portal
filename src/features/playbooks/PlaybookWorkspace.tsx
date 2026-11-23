@@ -16,6 +16,8 @@ export default function PlaybookWorkspace({ mode, jobId }: { mode: 'staff' | 'te
   const [selected, setSelected] = useState<PlaybookRun>();
   const [options, setOptions] = useState<Options>({ properties: [], templates: [], jobs: [] });
   const [propertyId, setPropertyId] = useState('');
+  const [templateId, setTemplateId] = useState('');
+  const [completionGate, setCompletionGate] = useState<{ ready: boolean; blocking_reasons?: string[] }>();
   const [accessInstructions, setAccessInstructions] = useState('');
   const [knownHazards, setKnownHazards] = useState('');
   const [petsNotes, setPetsNotes] = useState('');
@@ -178,6 +180,56 @@ export default function PlaybookWorkspace({ mode, jobId }: { mode: 'staff' | 'te
               >
                 Save property brief
               </button>
+              <div className="pt-2 border-t space-y-2">
+                <label>
+                  Checklist template{' '}
+                  <select value={templateId} onChange={e => setTemplateId(e.target.value)}>
+                    <option value="">Select template</option>
+                    {options.templates.map(t => (
+                      <option key={t.id} value={t.id}>
+                        {t.title} (v{t.version})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <div className="flex gap-2">
+                  <button
+                    disabled={!propertyId || !templateId}
+                    onClick={async () => {
+                      setBusy(true);
+                      try {
+                        await playbookApi('/assignments', { property_id: propertyId, checklist_version_id: templateId });
+                        setNotice('Template assigned to property.');
+                        await load();
+                      } catch (e) {
+                        fail(e);
+                      } finally {
+                        setBusy(false);
+                      }
+                    }}
+                  >
+                    Assign template
+                  </button>
+                  <button
+                    disabled={!templateId}
+                    onClick={async () => {
+                      setBusy(true);
+                      try {
+                        await playbookApi('/templates/retire', { id: templateId });
+                        setTemplateId('');
+                        setNotice('Template retired.');
+                        await load();
+                      } catch (e) {
+                        fail(e);
+                      } finally {
+                        setBusy(false);
+                      }
+                    }}
+                  >
+                    Retire template
+                  </button>
+                </div>
+              </div>
             </fieldset>
           )}
 
@@ -200,6 +252,32 @@ export default function PlaybookWorkspace({ mode, jobId }: { mode: 'staff' | 'te
               <h3 className="font-semibold">
                 {selected.property_address || selected.property_id} · {selected.state}
               </h3>
+              <div>
+                <button
+                  disabled={busy}
+                  onClick={async () => {
+                    setBusy(true);
+                    try {
+                      const check = await playbookApi<{ ready: boolean; blocking_reasons?: string[] }>(
+                        '/completion-check?job_id=' + encodeURIComponent(selected.job_id)
+                      );
+                      setCompletionGate(check);
+                    } catch (e) {
+                      fail(e);
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                >
+                  Check completion gate
+                </button>
+                {completionGate && (
+                  <p role="note">
+                    Completion gate: {completionGate.ready ? 'Ready for job completion' : 'Blocked'}
+                    {completionGate.blocking_reasons?.length ? ` (${completionGate.blocking_reasons.join(', ')})` : ''}
+                  </p>
+                )}
+              </div>
               <p>Access: {selected.brief_snapshot.access_instructions}</p>
               {selected.brief_snapshot.known_hazards && <p>Hazards: {selected.brief_snapshot.known_hazards}</p>}
               {selected.brief_snapshot.pets_notes && <p>Pets: {selected.brief_snapshot.pets_notes}</p>}
