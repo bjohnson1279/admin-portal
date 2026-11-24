@@ -134,7 +134,7 @@ it('assigns and retires checklist templates and checks the completion gate', asy
   );
 
   fireEvent.click(screen.getByRole('button', { name: 'Retire template' }));
-  await waitFor(() => expect(api).toHaveBeenCalledWith('/templates/retire', { id: 'tpl-1' }));
+  await waitFor(() => expect(api).toHaveBeenCalledWith('/templates/retire', { checklist_version_id: 'tpl-1' }));
 
   fireEvent.click(await screen.findByRole('button', { name: /100 Oak Ave/ }));
   fireEvent.click(await screen.findByRole('button', { name: 'Check completion gate' }));

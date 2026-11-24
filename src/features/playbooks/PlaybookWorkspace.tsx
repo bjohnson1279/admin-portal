@@ -215,7 +215,7 @@ export default function PlaybookWorkspace({ mode, jobId }: { mode: 'staff' | 'te
                     onClick={async () => {
                       setBusy(true);
                       try {
-                        await playbookApi('/templates/retire', { id: templateId });
+                        await playbookApi('/templates/retire', { checklist_version_id: templateId });
                         setTemplateId('');
                         setNotice('Template retired.');
                         await load();
