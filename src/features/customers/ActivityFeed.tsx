@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { format } from 'date-fns';
 import { Clock, Shield, Server, FileText } from 'lucide-react';
+import { apiFetch } from '../../auth/apiClient';
 
 interface AuditLog {
   id: string;
@@ -19,66 +20,70 @@ interface ActivityFeedProps {
   entityId?: string;
 }
 
-export const ActivityFeed: React.FC<ActivityFeedProps> = ({ entityId }) => {
+function normalizeAuditLog(raw: any): AuditLog {
+  return {
+    id: String(raw.id),
+    action: String(raw.action || 'EVENT'),
+    entityType: String(raw.entityType ?? raw.entity_type ?? 'Record'),
+    entityId: String(raw.entityId ?? raw.entity_id ?? ''),
+    actorRole: raw.actorRole ?? raw.actor_role ?? null,
+    actorId: raw.actorId ?? raw.actor_id ?? null,
+    newValues: raw.newValues ?? raw.new_values ?? {},
+    ipAddress: raw.ipAddress ?? raw.ip_address ?? null,
+    createdAt: String(raw.createdAt ?? raw.created_at ?? new Date().toISOString()),
+  };
+}
+
+export const ActivityFeed: React.FC<ActivityFeedProps> = ({ entityType, entityId }) => {
   const [logs, setLogs] = useState<AuditLog[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // Mock fetch for now, to be wired to GET /api/v1/audit-logs
-    // In a real scenario, this would filter by entityType/entityId if provided
+    let active = true;
     const fetchLogs = async () => {
       try {
         setLoading(true);
-        // Using a mock response since we don't have the explicit backend endpoint built for GET audit-logs yet,
-        // but we'd fetch from an API like this:
-        // const res = await axios.get(`/api/v1/audit-logs${entityId ? `?entityId=${entityId}` : ''}`);
-        
-        const mockLogs: AuditLog[] = [
-          {
-            id: '1',
-            action: 'UPDATE',
-            entityType: 'Customer',
-            entityId: entityId || 'cust-123',
-            actorRole: 'DISPATCHER',
-            actorId: 'usr-456',
-            newValues: { status: 'ACTIVE' },
-            ipAddress: '192.168.1.5',
-            createdAt: new Date(Date.now() - 1000 * 60 * 5).toISOString()
-          },
-          {
-            id: '2',
-            action: 'CREATE',
-            entityType: 'Job',
-            entityId: 'job-789',
-            actorRole: 'SYSTEM',
-            actorId: null,
-            newValues: { status: 'SCHEDULED' },
-            ipAddress: '127.0.0.1',
-            createdAt: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString()
-          }
-        ];
-        
-        setLogs(mockLogs);
-      } catch (err) {
-        console.error('Failed to fetch logs', err);
+        setError(null);
+        const params = new URLSearchParams();
+        if (entityType) params.set('entityType', entityType);
+        if (entityId) params.set('entityId', entityId);
+        const query = params.toString() ? `?${params.toString()}` : '';
+        const res = await apiFetch(`/api/v1/audit-logs${query}`);
+        if (!res?.ok) throw new Error('Failed to load audit logs');
+        const data = await res.json();
+        const items = Array.isArray(data) ? data : data?.items ?? data?.logs ?? [];
+        if (active) setLogs(items.map(normalizeAuditLog));
+      } catch (err: any) {
+        if (active) {
+          setError(err?.message || 'Failed to load activity feed');
+          setLogs([]);
+        }
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
-    fetchLogs();
-  }, [entityId]);
+    void fetchLogs();
+    return () => {
+      active = false;
+    };
+  }, [entityType, entityId]);
 
   if (loading) return <div className="p-4 text-gray-500 animate-pulse">Loading activity feed...</div>;
 
   const getIcon = (action: string) => {
-    switch(action.toUpperCase()) {
+    switch (action.toUpperCase()) {
       case 'CREATE':
-      case 'POST': return <FileText className="h-4 w-4 text-green-500" />;
+      case 'POST':
+        return <FileText className="h-4 w-4 text-green-500" />;
       case 'UPDATE':
       case 'PATCH':
-      case 'PUT': return <Clock className="h-4 w-4 text-blue-500" />;
-      case 'DELETE': return <Shield className="h-4 w-4 text-red-500" />;
-      default: return <Server className="h-4 w-4 text-gray-500" />;
+      case 'PUT':
+        return <Clock className="h-4 w-4 text-blue-500" />;
+      case 'DELETE':
+        return <Shield className="h-4 w-4 text-red-500" />;
+      default:
+        return <Server className="h-4 w-4 text-gray-500" />;
     }
   };
 
@@ -88,6 +93,11 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({ entityId }) => {
         <h3 className="text-lg font-medium text-gray-900">Activity & Audit Trail</h3>
       </div>
       <div className="p-4">
+        {error && (
+          <div role="alert" className="mb-3 bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded text-sm">
+            {error}
+          </div>
+        )}
         <div className="flow-root">
           <ul className="-mb-8">
             {logs.map((log, idx) => (
@@ -105,7 +115,8 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({ entityId }) => {
                     <div className="flex min-w-0 flex-1 justify-between space-x-4 pt-1.5">
                       <div>
                         <p className="text-sm text-gray-500">
-                          <span className="font-medium text-gray-900">{log.actorRole || 'System'}</span> {log.action}d <span className="font-medium">{log.entityType}</span> ({log.entityId.substring(0,8)})
+                          <span className="font-medium text-gray-900">{log.actorRole || 'System'}</span> {log.action}d{' '}
+                          <span className="font-medium">{log.entityType}</span> ({log.entityId.substring(0, 8)})
                         </p>
                         <div className="mt-1 text-xs text-gray-400 font-mono bg-gray-50 p-2 rounded max-w-lg truncate">
                           {JSON.stringify(log.newValues)}

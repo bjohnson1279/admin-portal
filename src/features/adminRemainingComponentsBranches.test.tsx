@@ -57,22 +57,23 @@ describe('Admin Portal remaining components deep branches', () => {
     vi.restoreAllMocks();
   });
 
-  it('DispatchRoutingMap: optimize routes, auto-schedule commit/cancel/error', async () => {
-    const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
+  it('DispatchRoutingMap: optimize routes guard, auto-schedule commit/cancel/error', async () => {
     const confirmSpy = vi.spyOn(window, 'confirm');
 
+    mockApiFetch.mockResolvedValueOnce({ ok: true, json: async () => ({ items: [] }) });
     render(<DispatchRoutingMap />);
 
     fireEvent.click(screen.getByText('Optimize Routes (OSRM)'));
-    expect(alertSpy).toHaveBeenCalledWith(expect.stringContaining('OSRM Routing Service'));
+    expect(screen.getByRole('alert')).toHaveTextContent(/At least 2 geocoded job stops/i);
 
     // Confirm = true -> commits schedule
     mockApiFetch
       .mockResolvedValueOnce({ ok: true, json: async () => [{ jobId: 'j1' }, { jobId: 'j2' }] })
-      .mockResolvedValueOnce({ ok: true, json: async () => ({ committed: true }) });
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ committed: true }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ items: [] }) });
     confirmSpy.mockReturnValueOnce(true);
     fireEvent.click(screen.getByText('Auto-Schedule Remaining Jobs'));
-    await waitFor(() => expect(alertSpy).toHaveBeenCalledWith('Schedule committed successfully.'));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Committed schedule for 2 jobs.'));
 
     // Confirm = false -> does not commit
     mockApiFetch.mockResolvedValueOnce({ ok: true, json: async () => [{ jobId: 'j3' }] });
@@ -83,7 +84,7 @@ describe('Admin Portal remaining components deep branches', () => {
     // Error branch
     mockApiFetch.mockRejectedValueOnce(new Error('Network down'));
     fireEvent.click(screen.getByText('Auto-Schedule Remaining Jobs'));
-    await waitFor(() => expect(alertSpy).toHaveBeenCalledWith('Error auto-scheduling jobs.'));
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Error auto-scheduling jobs.'));
   });
 
   it('MasterCalendar: loads pages, handles Error & non-Error failures, and eventClick', async () => {
@@ -147,9 +148,12 @@ describe('Admin Portal remaining components deep branches', () => {
     expect(screen.getByText('$200.00')).toBeInTheDocument();
     expect(screen.getByText('No certifications on file.')).toBeInTheDocument();
 
+    mockApiFetch
+      .mockResolvedValueOnce({ ok: true, json: async () => [{ id: 'emp-1', email: 'john@pestco.com', role: 'TECHNICIAN' }] })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ tasks: [{ id: 't-1', status: 'pending', title: 'Safety Quiz', documents: [] }] }) });
     render(<OnboardingDashboard />);
     expect(screen.getByText('Onboarding Dashboard')).toBeInTheDocument();
-    expect(screen.getByText('John Doe')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText('Safety Quiz')).toBeInTheDocument());
   });
 
   it('LaborCostDashboard: empty state, populated cards, and HTTP error', async () => {
@@ -213,6 +217,12 @@ describe('Admin Portal remaining components deep branches', () => {
     render(<PropertyPhotoTimeline propertyId="prop-err" address="Err St" />);
     await waitFor(() => expect(errSpy).toHaveBeenCalled());
 
+    mockApiFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => [
+        { id: '1', action: 'UPDATE', entityType: 'Customer', entityId: 'cust-999', actorRole: 'DISPATCHER', newValues: { status: 'ACTIVE' }, createdAt: '2026-11-28T10:00:00Z' },
+      ],
+    });
     render(<ActivityFeed entityId="cust-999" />);
     await waitFor(() => expect(screen.getByText('Activity & Audit Trail')).toBeInTheDocument());
     expect(screen.getByText('DISPATCHER')).toBeInTheDocument();
