@@ -3,7 +3,7 @@ vendor/
 __pycache__/
 .env
 .venv
-dist/
+dist/
 coverage/
 coverage-audit/
 *.timestamp-*.mjs
