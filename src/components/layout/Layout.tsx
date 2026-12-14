@@ -2,7 +2,7 @@ import { useStaffEvents } from '../../auth/useStaffEvents';
 import { setSession } from '../../auth/session';
 import { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, CalendarDays, Briefcase, Map, MapPin, ShieldAlert, Users, Contact2, TrendingUp, MessageSquare, Megaphone, Package, Navigation, FileText, Database, Star } from 'lucide-react';
+import { LayoutDashboard, CalendarDays, Briefcase, Map, MapPin, ShieldAlert, Users, Contact2, TrendingUp, MessageSquare, Megaphone, Package, Navigation, FileText, Database, Star, HardHat } from 'lucide-react';
 
 export default function Layout({ children }: { children: ReactNode }) {
   useStaffEvents();
@@ -21,6 +21,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     { name: 'Recurring exceptions', path: '/recurring', icon: ShieldAlert },
     { name: 'Product catalog', path: '/catalog', icon: ShieldAlert },
     { name: 'Property playbooks', path: '/playbooks', icon: FileText },
+    { name: 'Safety checklists', path: '/safety', icon: HardHat },
     { name: 'Dispatch Board', path: '/dispatch', icon: CalendarDays },
     { name: 'Live Tech Map', path: '/dispatch/live', icon: Navigation },
     { name: 'Territory Map', path: '/map', icon: Map },
