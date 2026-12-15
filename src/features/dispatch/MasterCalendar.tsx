@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import FullCalendar from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/daygrid';
-import {fetchCalendarPages} from '../jobs/jobPages';
+import {fetchCalendarPages, fetchProjectedVisits} from '../jobs/jobPages';
+import VisitReminderSettings from './VisitReminderSettings';
 
 interface CalendarEvent {
   id: string;
   title: string;
   start: string;
-  end: string;
+  end?: string;
+  allDay?: boolean;
   status: string;
   color: string;
 }
@@ -20,7 +22,9 @@ export default function MasterCalendar() {
   const load=useCallback((range:{startStr:string;endStr:string},success:(events:CalendarEvent[])=>void,failure:(error:Error)=>void)=>{
     active.current?.abort();const controller=new AbortController();active.current=controller;
     setLoading(true);setError(null);
-    void fetchCalendarPages(range,{},controller.signal).then(events=>{if(!controller.signal.aborted)success(events);}).catch(error=>{
+    // Projected visits are extra context: if they fail, still show the booked visits.
+    const projected=fetchProjectedVisits(range,{},controller.signal).catch(()=>[] as CalendarEvent[]);
+    void Promise.all([fetchCalendarPages(range,{},controller.signal),projected]).then(([booked,planned])=>{if(!controller.signal.aborted)success([...booked,...planned]);}).catch(error=>{
       if(!controller.signal.aborted){setError(error instanceof Error?error.message:'Failed to load calendar events. Please try again.');failure(error);}
     }).finally(()=>{if(active.current===controller)setLoading(false);});
   },[]);
@@ -41,6 +45,9 @@ export default function MasterCalendar() {
           </div>
           <div className="flex items-center gap-2 text-sm">
             <div className="w-3 h-3 rounded-full bg-emerald-500"></div> Completed
+          </div>
+          <div className="flex items-center gap-2 text-sm">
+            <div className="w-3 h-3 rounded-full bg-slate-400"></div> Projected
           </div>
         </div>
       </div>
@@ -71,11 +78,15 @@ export default function MasterCalendar() {
               }}
               displayEventEnd={true}
               eventClick={(info) => {
-                alert(`Event: ${info.event.title}\nStatus: ${info.event.extendedProps.status}`);
+                alert(info.event.extendedProps.status==='projected'
+                  ? `${info.event.title}\nNot booked yet. This ${String(info.event.extendedProps.cadence||'recurring').toLowerCase().replace('_','-')} contract is due for a visit around this date.`
+                  : `Event: ${info.event.title}\nStatus: ${info.event.extendedProps.status}`);
               }}
             />
           </div>
       </div>
+
+      <VisitReminderSettings />
     </div>
   );
 }

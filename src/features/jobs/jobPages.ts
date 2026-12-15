@@ -21,3 +21,9 @@ export async function fetchCalendarPages(range:{startStr:string;endStr:string},p
   }
   throw new Error('Too many appointments to display. Choose a week or day view.');
 }
+
+// Feature #24: visits active recurring contracts will produce that nobody has booked yet.
+export async function fetchProjectedVisits(range:{startStr:string;endStr:string},params:Record<string,unknown>={},signal?:AbortSignal) {
+  const response=await axios.get('/api/v1/visit-calendar/projected',{params:{...params,from:range.startStr,through:range.endStr},signal});
+  return Array.isArray(response.data)?response.data:[];
+}

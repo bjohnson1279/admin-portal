@@ -21,7 +21,9 @@ vi.mock('../auth/apiClient', () => ({
 
 vi.mock('./jobs/jobPages', () => ({
   fetchCalendarPages: mockFetchCalendarPages,
+  fetchProjectedVisits: () => Promise.resolve([]),
 }));
+vi.mock('./dispatch/VisitReminderSettings', () => ({ default: () => null }));
 
 let lastCalendarProps: any = null;
 vi.mock('@fullcalendar/react', () => ({
