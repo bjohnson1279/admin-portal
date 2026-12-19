@@ -33,7 +33,8 @@ vi.mock('@fullcalendar/react', () => ({
   },
 }));
 
-vi.mock('@fullcalendar/daygrid', () => ({ default: {} }));
+vi.mock('@fullcalendar/react/daygrid', () => ({ default: {} }));
+vi.mock('@fullcalendar/react/themes/classic', () => ({ default: {} }));
 
 import DispatchRoutingMap from './dispatch/DispatchRoutingMap';
 import MasterCalendar from './dispatch/MasterCalendar';

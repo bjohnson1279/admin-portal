@@ -15,7 +15,8 @@ vi.mock('@fullcalendar/react', () => ({
     return <div data-testid="mock-fullcalendar">Calendar Widget</div>;
   },
 }));
-vi.mock('@fullcalendar/daygrid', () => ({ default: {} }));
+vi.mock('@fullcalendar/react/daygrid', () => ({ default: {} }));
+vi.mock('@fullcalendar/react/themes/classic', () => ({ default: {} }));
 vi.mock('../jobs/jobPages', () => ({
   fetchCalendarPages: vi.fn(),
   fetchProjectedVisits: vi.fn(),
