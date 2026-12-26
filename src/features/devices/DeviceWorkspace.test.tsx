@@ -61,3 +61,7 @@ it('records a field service visit for an installed device',async()=>{
  await screen.findByText('Field service visit recorded.');
  expect(api).toHaveBeenCalledWith('/device-1/record_service',{activity_level:'moderate',bait_consumed_pct:40,action_taken:'Replaced bait block and cleaned tray',job_id:'job-1'});
 });
+it('tells a technician when the assigned job has no registered devices',async()=>{
+ render(<DeviceWorkspace mode="technician" jobId="job-1"/>);
+ expect(await screen.findByText('No registered devices are available for this assigned job.')).toBeTruthy();
+});

@@ -54,4 +54,24 @@ describe('LiveMap', () => {
       );
     });
   });
+
+  it('shows progress while an emergency dispatch is pending', async () => {
+    let finish!: (value: unknown) => void;
+    (axios.get as any).mockResolvedValue({ data: [] });
+    (axios.post as any).mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <LiveMap />
+      </QueryClientProvider>
+    );
+
+    fireEvent.change(await screen.findByPlaceholderText('Enter Property ID...'), { target: { value: 'prop-1' } });
+    fireEvent.click(screen.getByRole('button', { name: /Dispatch Nearest Tech/i }));
+
+    expect(await screen.findByRole('button', { name: /Finding Tech/i })).toBeInTheDocument();
+
+    finish({ data: { message: 'Dispatched' } });
+    expect(await screen.findByRole('button', { name: /Dispatch Nearest Tech/i })).toBeInTheDocument();
+  });
 });
