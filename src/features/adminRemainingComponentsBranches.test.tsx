@@ -156,7 +156,7 @@ describe('Admin Portal remaining components deep branches', () => {
       .mockResolvedValueOnce({ ok: true, json: async () => ({ tasks: [{ id: 't-1', status: 'pending', title: 'Safety Quiz', documents: [] }] }) });
     render(<OnboardingDashboard />);
     expect(screen.getByText('Onboarding Dashboard')).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByText('Safety Quiz')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole('cell', { name: 'Safety Quiz' })).toBeInTheDocument());
   });
 
   it('LaborCostDashboard: empty state, populated cards, and HTTP error', async () => {

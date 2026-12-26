@@ -58,3 +58,11 @@ it('generates a treatment proposal for a reviewed inspection',async()=>{
  await screen.findByText(/Proposed: Perimeter Ant Barrier \(\$245\)/);
  expect(api).toHaveBeenCalledWith('/inspection-1/propose_treatment',{recommended_service:'Perimeter Ant Barrier',estimated_amount:245,notes:'Seal window gap and apply perimeter gel'});
 });
+it.each([
+ ['technician','No inspection is assigned to this job.'],
+ ['staff','No inspections match this view. Select a scheduled job to create one.'],
+] as const)('explains an empty inspection list to %s users',async(mode,text)=>{
+ api.mockImplementation(async path=>(path==='/settings'?{enabled:true,role:'MANAGER'}:path==='/options'?[]:{items:[],has_more:false}) as never);
+ render(<InspectionWorkspace mode={mode} jobId={mode==='technician'?'job-1':undefined}/>);
+ expect(await screen.findByText(text)).toBeTruthy();
+});

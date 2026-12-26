@@ -21,7 +21,7 @@ interface CalendarEvent {
 export default function MasterCalendar() {
   const [loading,setLoading]=useState(false);
   const [error,setError]=useState<string|null>(null);
-  const active=useRef<AbortController>();
+  const active=useRef<AbortController|undefined>(undefined);
   useEffect(()=>()=>active.current?.abort(),[]);
   const load=useCallback((range:{startStr:string;endStr:string},success:(events:CalendarEvent[])=>void,failure:(error:Error)=>void)=>{
     active.current?.abort();const controller=new AbortController();active.current=controller;
