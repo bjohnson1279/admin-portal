@@ -15,7 +15,7 @@ export default defineConfig({
       exclude: ['src/**/*.test.{ts,tsx}', 'src/main.tsx', 'src/**/*.d.ts'],
       reporter: ['text-summary', 'json-summary'],
       // Floors at the current level so coverage can only go up. Raise them as tests land.
-      thresholds: { lines: 92, branches: 81, functions: 79, statements: 84 },
+      thresholds: { lines: 93, branches: 83, functions: 84, statements: 87 },
     },
   },
 });

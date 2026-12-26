@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import FullCalendar from '@fullcalendar/react';
-import dayGridPlugin from '@fullcalendar/daygrid';
+import dayGridPlugin from '@fullcalendar/react/daygrid';
+import classicThemePlugin from '@fullcalendar/react/themes/classic';
+import '@fullcalendar/react/skeleton.css';
+import '@fullcalendar/react/themes/classic/theme.css';
+import '@fullcalendar/react/themes/classic/palette.css';
 import {fetchCalendarPages, fetchProjectedVisits} from '../jobs/jobPages';
 import VisitReminderSettings from './VisitReminderSettings';
 
@@ -62,7 +66,7 @@ export default function MasterCalendar() {
         {loading && <p role="status">Loading calendar events...</p>}
           <div className="h-[700px]">
             <FullCalendar
-              plugins={[dayGridPlugin]}
+              plugins={[dayGridPlugin, classicThemePlugin]}
               initialView="dayGridMonth"
               events={load}
               headerToolbar={{
