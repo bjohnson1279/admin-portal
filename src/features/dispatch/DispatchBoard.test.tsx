@@ -18,6 +18,7 @@ vi.mock('../jobs/useJobPage', () => ({
         id: 'job-1',
         technicianId: null,
         status: 'draft',
+        customerNotes: 'Ants in kitchen',
         customer: { name: 'Unassigned Client' },
         property: { address: '100 Main St' },
       },
@@ -61,6 +62,8 @@ describe('DispatchBoard', () => {
       expect(screen.getByText('alex')).toBeInTheDocument();
       expect(screen.getByText('Unassigned Client')).toBeInTheDocument();
       expect(screen.getByText('Assigned Client')).toBeInTheDocument();
+      expect(screen.getAllByText(/Customer note:/)).toHaveLength(1);
+      expect(screen.getByText('Customer note: Ants in kitchen')).toBeInTheDocument();
     });
   });
 });
