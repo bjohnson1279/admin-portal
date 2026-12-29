@@ -129,6 +129,7 @@ function JobCard({ job, onDragStart }: { job: any, onDragStart: any }) {
           <Clock size={14} />
           <span>{job.scheduledStart ? new Date(job.scheduledStart).toLocaleString() : 'Unscheduled'}</span>
         </div>
+        {job.customerNotes && <p className="text-gray-700 whitespace-pre-wrap break-words">Customer note: {job.customerNotes}</p>}
       </div>
     </div>
   );
